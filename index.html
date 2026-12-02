@@ -2779,17 +2779,20 @@ function showFanLetters(data) {
     "A little love, travelling from one heart to another ♡";
 
 
- /* CREATE RANDOM FLOATING BUBBLES */
+ /* CREATE A CLUSTER OF FLOATING BUBBLES */
 
 const containerWidth = fanLettersList.clientWidth;
 const isMobile = window.innerWidth <= 600;
-const columns = isMobile ? 2 : 4;
-const cellWidth = containerWidth / columns;
-const cellHeight = 165;
-const rows = Math.ceil(data.length / columns);
 
-fanLettersList.style.height =
-  Math.max(450, rows * cellHeight + 80) + "px";
+const clusterHeight = Math.max(
+  480,
+  Math.ceil(Math.sqrt(data.length)) * 115
+);
+
+fanLettersList.style.height = clusterHeight + "px";
+
+const centerX = containerWidth / 2;
+const centerY = clusterHeight / 2;
 
 data.forEach(function(letter, index) {
 
@@ -2800,20 +2803,26 @@ data.forEach(function(letter, index) {
 
   const size = Math.floor(Math.random() * 42) + 76;
 
-  const column = index % columns;
-  const row = Math.floor(index / columns);
+  // Tạo vị trí ngẫu nhiên quanh tâm cụm bong bóng
+  const angle = Math.random() * Math.PI * 2;
+  const radius = Math.sqrt(Math.random());
 
-  const maxOffset = Math.max(0, cellWidth - size - 20);
+  const spreadX = containerWidth * (isMobile ? 0.34 : 0.38);
+  const spreadY = clusterHeight * 0.34;
 
-  const left =
-    column * cellWidth +
-    10 +
-    Math.random() * maxOffset;
+  let left =
+    centerX +
+    Math.cos(angle) * radius * spreadX -
+    size / 2;
 
-  const top =
-    row * cellHeight +
-    15 +
-    Math.random() * 35;
+  let top =
+    centerY +
+    Math.sin(angle) * radius * spreadY -
+    size / 2;
+
+  // Giữ bong bóng nằm trong khung
+  left = Math.max(0, Math.min(left, containerWidth - size));
+  top = Math.max(0, Math.min(top, clusterHeight - size));
 
   bubble.style.width = size + "px";
   bubble.style.height = size + "px";
@@ -2850,7 +2859,7 @@ data.forEach(function(letter, index) {
 
 });
 
-}
+}  
 
 /* GOOGLE SHEETS JSONP CALLBACK */
 
