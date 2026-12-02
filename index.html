@@ -2810,7 +2810,6 @@ data.forEach(function(letter, index) {
   bubble.style.left = left + "px";
   bubble.style.top = top + "px";
 
-  const shape = shapes[index % shapes.length];
 
   const animalShapes = {
   cat: "polygon(20% 28%, 12% 0%, 43% 17%, 57% 17%, 88% 0%, 80% 28%, 95% 48%, 90% 78%, 70% 96%, 30% 96%, 10% 78%, 5% 48%)",
@@ -2820,8 +2819,7 @@ data.forEach(function(letter, index) {
   wolf: "polygon(18% 30%, 5% 0%, 40% 18%, 60% 18%, 95% 0%, 82% 30%, 95% 65%, 75% 90%, 50% 100%, 25% 90%, 5% 65%)"
 };
 
-  bubble.style.borderRadius = shapeStyles[shape];
-  bubble.style.zIndex = "1";
+   bubble.style.zIndex = "1";
 
   bubble.style.setProperty(
     "--duration",
