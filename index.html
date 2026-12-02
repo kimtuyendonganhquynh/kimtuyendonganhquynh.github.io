@@ -783,95 +783,70 @@ section {
 }
 
 .fan-bubble {
-  position:absolute;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border-radius:50%;
-  border:1px solid rgba(255,255,255,.32);
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  z-index: 1;
 
   background:
     radial-gradient(
-      circle at 28% 22%,
-      rgba(255,255,255,.24),
-      transparent 24%
+      circle at 30% 25%,
+      rgba(255,255,255,0.30),
+      transparent 45%
     ),
-    radial-gradient(
-      circle at 72% 78%,
-      rgba(232,201,149,.07),
-      transparent 48%
-    ),
-    rgba(255,255,255,.025);
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,0.13),
+      rgba(232,201,149,0.07)
+    );
+
+  border: 1px solid rgba(255,255,255,0.32);
 
   box-shadow:
-    inset 2px 2px 7px rgba(255,255,255,.16),
-    inset -3px -4px 9px rgba(232,201,149,.06),
-    0 5px 18px rgba(0,0,0,.10);
+    inset 2px 2px 8px rgba(255,255,255,0.15),
+    inset -2px -3px 8px rgba(232,201,149,0.10),
+    0 5px 18px rgba(0,0,0,0.16);
 
-  backdrop-filter:blur(1px);
-  -webkit-backdrop-filter:blur(1px);
-
-  color:#f5e9d5;
-  cursor:pointer;
-  animation:bubbleFloat var(--duration) ease-in-out infinite;
-  animation-delay:var(--delay);
-  transition:all .4s ease;
-}
-
-.fan-bubble::before {
-  content:"";
-  position:absolute;
-  width:25px;
-  height:9px;
-  top:17px;
-  left:20px;
-  border-radius:50%;
-  background:rgba(255,255,255,.48);
-  filter:blur(3px);
-  transform:rotate(-35deg);
-}
-
-.fan-bubble::after {
-  content:"";
-  position:absolute;
-  width:5px;
-  height:5px;
-  right:21px;
-  bottom:23px;
-  border-radius:50%;
-  background:rgba(255,255,255,.4);
-  box-shadow:0 0 7px rgba(255,255,255,.3);
-}
-
-.fan-bubble-heart {
-  font-size:21px;
-  color:rgba(255,255,255,.62);
-  text-shadow:0 0 8px rgba(255,255,255,.25);
+  animation: fanBubbleFloat var(--duration) ease-in-out infinite;
+  animation-delay: var(--delay);
+  transition: transform 0.25s ease;
 }
 
 .fan-bubble:hover {
-  border-color:rgba(255,255,255,.7);
-  background:rgba(255,255,255,.09);
-  box-shadow:
-    inset 2px 2px 10px rgba(255,255,255,.25),
-    0 0 25px rgba(232,201,149,.2);
+  transform: scale(1.08);
+  z-index: 5;
 }
 
-@keyframes bubbleFloat {
-  0%,100% {
-    transform:translate(0,0);
+.fan-bubble:active {
+  transform: scale(0.96);
+}
+
+.fan-bubble {
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fan-bubble-heart {
+  font-size: 29px;
+  pointer-events: none;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 2px 3px rgba(255,255,255,0.25));
+}
+
+@keyframes fanBubbleFloat {
+  0%, 100% {
+    translate: 0 0;
   }
-  25% {
-    transform:translate(7px,-12px);
-  }
+
   50% {
-    transform:translate(-5px,-20px);
-  }
-  75% {
-    transform:translate(-9px,-7px);
+    translate: 0 -7px;
   }
 }
-
 @media (max-width:600px) {
   .fan-letters-list {
     min-height:500px;
@@ -2784,15 +2759,32 @@ function showFanLetters(data) {
 const containerWidth = fanLettersList.clientWidth;
 const isMobile = window.innerWidth <= 600;
 
-const clusterHeight = Math.max(
-  480,
-  Math.ceil(Math.sqrt(data.length)) * 115
+const columns = isMobile ? 3 : 5;
+const cellWidth = Math.min(
+  116,
+  (containerWidth - 20) / columns
 );
 
-fanLettersList.style.height = clusterHeight + "px";
+const cellHeight = 120;
+const rows = Math.ceil(data.length / columns);
 
-const centerX = containerWidth / 2;
-const centerY = clusterHeight / 2;
+fanLettersList.style.height =
+  Math.max(360, rows * cellHeight + 20) + "px";
+
+const clusterWidth = columns * cellWidth;
+const startX = (containerWidth - clusterWidth) / 2;
+
+const shapes = [
+  { type: "circle", emoji: "♡" },
+  { type: "oval", emoji: "♡" },
+  { type: "cat", emoji: "🐱" },
+  { type: "puppy", emoji: "🐶" },
+  { type: "wolf", emoji: "🐺" },
+  { type: "rounded", emoji: "♡" },
+  { type: "cat", emoji: "🐱" },
+  { type: "puppy", emoji: "🐶" },
+  { type: "oval", emoji: "♡" }
+];
 
 data.forEach(function(letter, index) {
 
@@ -2801,33 +2793,35 @@ data.forEach(function(letter, index) {
   bubble.type = "button";
   bubble.className = "fan-bubble";
 
-  const size = Math.floor(Math.random() * 42) + 76;
+  const column = index % columns;
+  const row = Math.floor(index / columns);
 
-  // Tạo vị trí ngẫu nhiên quanh tâm cụm bong bóng
-  const angle = Math.random() * Math.PI * 2;
-  const radius = Math.sqrt(Math.random());
+  const width = Math.floor(Math.random() * 22) + 82;
+  const height = Math.floor(Math.random() * 22) + 82;
 
-  const spreadX = containerWidth * (isMobile ? 0.34 : 0.38);
-  const spreadY = clusterHeight * 0.34;
+  const left =
+    startX + column * cellWidth + (cellWidth - width) / 2;
 
-  let left =
-    centerX +
-    Math.cos(angle) * radius * spreadX -
-    size / 2;
+  const top =
+    row * cellHeight + (cellHeight - height) / 2 + 8;
 
-  let top =
-    centerY +
-    Math.sin(angle) * radius * spreadY -
-    size / 2;
-
-  // Giữ bong bóng nằm trong khung
-  left = Math.max(0, Math.min(left, containerWidth - size));
-  top = Math.max(0, Math.min(top, clusterHeight - size));
-
-  bubble.style.width = size + "px";
-  bubble.style.height = size + "px";
+  bubble.style.width = width + "px";
+  bubble.style.height = height + "px";
   bubble.style.left = left + "px";
   bubble.style.top = top + "px";
+
+  const shape = shapes[index % shapes.length];
+
+  const animalShapes = {
+  cat: "polygon(20% 28%, 12% 0%, 43% 17%, 57% 17%, 88% 0%, 80% 28%, 95% 48%, 90% 78%, 70% 96%, 30% 96%, 10% 78%, 5% 48%)",
+
+  puppy: "polygon(15% 15%, 0% 35%, 8% 75%, 28% 88%, 50% 100%, 72% 88%, 92% 75%, 100% 35%, 85% 15%, 65% 5%, 35% 5%)",
+
+  wolf: "polygon(18% 30%, 5% 0%, 40% 18%, 60% 18%, 95% 0%, 82% 30%, 95% 65%, 75% 90%, 50% 100%, 25% 90%, 5% 65%)"
+};
+
+  bubble.style.borderRadius = shapeStyles[shape];
+  bubble.style.zIndex = "1";
 
   bubble.style.setProperty(
     "--duration",
@@ -2844,12 +2838,22 @@ data.forEach(function(letter, index) {
     "Open a little fan letter"
   );
 
-  const heart = document.createElement("span");
+ const selectedShape = shapes[index % shapes.length];
 
-  heart.className = "fan-bubble-heart";
-  heart.textContent = "♡";
+if (animalShapes[selectedShape.type]) {
+  bubble.style.clipPath = animalShapes[selectedShape.type];
+  bubble.style.borderRadius = "0";
+} else {
+  bubble.style.borderRadius =
+    selectedShape.type === "circle" ? "50%" :
+    selectedShape.type === "oval" ? "48%" :
+    "30%";
+}
 
-  bubble.appendChild(heart);
+const heart = document.createElement("span");
+heart.className = "fan-bubble-heart";
+heart.textContent = selectedShape.emoji;
+bubble.appendChild(heart);
 
   bubble.addEventListener("click", function() {
     openFanLetter(letter);
