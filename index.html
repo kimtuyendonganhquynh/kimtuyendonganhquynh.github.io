@@ -772,196 +772,147 @@ section {
   color:#171014;
 }
 
-/* FLOATING GLASS BUBBLES */
+/* FAN LETTERS MARQUEE */
 
-.fan-letters-list {
-  position:relative;
-  width:min(900px,100%);
-  min-height:450px;
-  margin:35px auto 0;
-  overflow:hidden;
-}
-
-.fan-bubble {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  overflow: hidden;
-  cursor: pointer;
-  z-index: 1;
-
-  background:
-    radial-gradient(
-      circle at 30% 25%,
-      rgba(255,255,255,0.30),
-      transparent 45%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(255,255,255,0.13),
-      rgba(232,201,149,0.07)
-    );
-
-  border: 1px solid rgba(255,255,255,0.32);
-
-  box-shadow:
-    inset 2px 2px 8px rgba(255,255,255,0.15),
-    inset -2px -3px 8px rgba(232,201,149,0.10),
-    0 5px 18px rgba(0,0,0,0.16);
-
-  animation: fanBubbleFloat var(--duration) ease-in-out infinite;
-  animation-delay: var(--delay);
-  transition: transform 0.25s ease;
-}
-
-.fan-bubble:hover {
-  transform: scale(1.08);
-  z-index: 5;
-}
-
-.fan-bubble:active {
-  transform: scale(0.96);
-}
-
-.fan-bubble {
-  isolation: isolate;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.fan-bubble-heart {
-  font-size: 29px;
-  pointer-events: none;
-  position: relative;
-  z-index: 2;
-  filter: drop-shadow(0 2px 3px rgba(255,255,255,0.25));
-}
-
-@keyframes fanBubbleFloat {
-  0%, 100% {
-    translate: 0 0;
-  }
-
-  50% {
-    translate: 0 -7px;
-  }
-}
-@media (max-width:600px) {
-  .fan-letters-list {
-    min-height:500px;
-  }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .fan-bubble {
-    animation:none;
-  }
+.fan-letters-status {
+  max-width:650px;
+  margin:30px auto;
+  color:#bca993;
+  font-size:12px;
+  line-height:1.9;
 }
   
-/* LETTER MODAL */
+.tap-love-text {
+  color: #bca993;
+  font-size: 12px;
+  font-style: italic;
+  letter-spacing: 2px;
+  text-align: center;
+  margin: 30px 0 35px;
+}
+  
+/* LETTER FOLDER */
 
-.fan-letter-modal {
-  position:fixed;
-  inset:0;
-  z-index:8000;
-  display:none;
+.fan-letter-folder {
+  max-width:850px;
+  margin:35px auto 0;
+}
+
+.fan-folder-button {
+  width:100%;
+  padding:22px;
+  display:flex;
   align-items:center;
   justify-content:center;
-  padding:22px;
-  background:rgba(10,7,9,.82);
-  backdrop-filter:blur(8px);
+  gap:14px;
+  border:1px solid #806448;
+  background:linear-gradient(145deg,#261a21,#1b1318);
+  color:#e8c995;
+  cursor:pointer;
+  font-family:inherit;
+  font-size:11px;
+  letter-spacing:2px;
+  transition:all .3s;
 }
 
-.fan-letter-modal.active {
-  display:flex;
+.fan-folder-button:hover {
+  background:#30202a;
+  border-color:#e8c995;
 }
 
-.fan-letter-paper {
-  position:relative;
-  width:min(520px,100%);
-  max-height:80vh;
-  overflow-y:auto;
-  padding:48px 38px 38px;
-  background:#f3e8d8;
-  color:#49313a;
-  border:1px solid #c9a98b;
-  box-shadow:0 20px 65px rgba(0,0,0,.45);
-  animation:letterAppear .35s ease both;
+.fan-folder-icon {
+  font-size:20px;
+}
+
+.fan-folder-arrow {
+  transition:transform .3s;
+}
+
+.fan-folder-button[aria-expanded="true"] .fan-folder-arrow {
+  transform:rotate(180deg);
+}
+
+.fan-folder-content {
+  display:none;
+  padding:25px 0 0;
+}
+
+.fan-folder-content.open {
+  display:block;
+}
+
+.fan-letters-list {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px;
   text-align:left;
 }
 
-@keyframes letterAppear {
-  from { opacity:0; transform:translateY(18px) scale(.97); }
-  to { opacity:1; transform:translateY(0) scale(1); }
+.fan-letter {
+  position:relative;
+  padding:25px 22px;
+  border:1px solid rgba(128,100,72,.75);
+  background:linear-gradient(145deg,#261a21,#1b1318);
+  min-width:0;
 }
 
-.fan-letter-close {
-  position:absolute;
-  top:12px;
-  right:18px;
-  border:0;
-  background:transparent;
-  color:#8a304b;
-  font-size:28px;
-  cursor:pointer;
+.fan-letter::before {
+  content:"";
+  display:block;
+  width:35px;
+  height:1px;
+  background:#e8c995;
+  margin-bottom:18px;
 }
 
-.fan-letter-modal-label {
-  color:#8a304b;
+.fan-letter-number {
+  color:#bca993;
   font-size:9px;
-  letter-spacing:3px;
-  text-align:center;
+  letter-spacing:2px;
 }
 
-.fan-letter-modal-message {
-  margin:30px 0;
-  color:#49313a;
-  font-size:15px;
-  line-height:2.1;
+.fan-letter-message {
+  margin-top:14px;
+  color:#f5e9d5;
+  font-size:13px;
+  line-height:2;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
-  text-align:center;
 }
 
-.fan-letter-modal-author {
-  margin-top:25px;
-  color:#8a304b;
-  font-size:12px;
+.fan-letter-author {
+  margin-top:18px;
+  color:#e8c995;
+  font-size:11px;
   text-align:right;
+  overflow-wrap:anywhere;
 }
 
-.fan-letter-modal-date {
+.fan-letter-date {
   margin-top:5px;
   color:#927e70;
-  font-size:10px;
+  font-size:9px;
   text-align:right;
 }
 
-@media (max-width:700px) {
-  .fan-letters-list {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:20px 12px;
+@media (max-width:600px) {
+   .fan-letters-list {
+    grid-template-columns:1fr;
+    gap:14px;
   }
 
-  .fan-bubble {
-    width:clamp(78px,23vw,105px);
-    height:clamp(78px,23vw,105px);
+  .fan-letter {
+    padding:22px 18px;
   }
 
-  .fan-letter-paper {
-    padding:42px 24px 28px;
-  }
-}
-
-@media (max-width:380px) {
-  .fan-letters-list {
-    grid-template-columns:repeat(2,minmax(0,1fr));
+  .fan-folder-button {
+    padding:18px 12px;
+    font-size:10px;
   }
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .fan-bubble {
+  .fan-letter-track {
     animation:none;
   }
 }
@@ -1987,13 +1938,38 @@ footer p + p {
     </p>
   </div>
 
+  <!-- LOADING STATUS -->
+
   <div id="fanLettersStatus" class="fan-letters-status">
     Gathering little words of love...
   </div>
 
-  <p class="tap-love-text">Tap a little bubble to open a letter</p>
+  <!-- TAP TO FEEL THE LOVE -->
 
-  <div id="fanLettersList" class="fan-letters-list"></div>
+ <p class="tap-love-text">Tap to feel the love</p>
+
+  <!-- LETTER FOLDER -->
+
+  <div class="fan-letter-folder" id="fanLetterFolder" hidden>
+
+    <button
+      type="button"
+      class="fan-folder-button"
+      id="fanFolderButton"
+      aria-expanded="false"
+      aria-controls="fanFolderContent">
+
+      <span class="fan-folder-icon">✉</span>
+      <span>OPEN OUR LITTLE LETTERS</span>
+      <span class="fan-folder-arrow">⌄</span>
+
+    </button>
+
+    <div class="fan-folder-content" id="fanFolderContent">
+      <div id="fanLettersList" class="fan-letters-list"></div>
+    </div>
+
+  </div>
 
   <a href="https://docs.google.com/forms/d/e/1FAIpQLSeoqDds9JBYrTAU0IWjHcd2Y8ZJI_UPRUuvE8ETAYk3lSWhLg/viewform"
      target="_blank"
@@ -2008,43 +1984,6 @@ footer p + p {
 
 </section>
 
-<!-- SINGLE LETTER MODAL -->
-
-<div class="fan-letter-modal" id="fanLetterModal">
-
-  <div class="fan-letter-paper">
-
-    <button
-      type="button"
-      class="fan-letter-close"
-      id="fanLetterClose"
-      aria-label="Close letter">
-      &times;
-    </button>
-
-    <div class="fan-letter-modal-label">
-      A LITTLE LETTER FROM THE HEART
-    </div>
-
-    <div
-      class="fan-letter-modal-message"
-      id="fanLetterModalMessage">
-    </div>
-
-    <div
-      class="fan-letter-modal-author"
-      id="fanLetterModalAuthor">
-    </div>
-
-    <div
-      class="fan-letter-modal-date"
-      id="fanLetterModalDate">
-    </div>
-
-  </div>
-
-</div>
-  
 <!-- MUSIC PLAYER -->
 
 <div class="music-player hidden" id="musicPlayer">
@@ -2632,66 +2571,45 @@ const FAN_LETTERS_API =
 const fanLettersList = document.getElementById("fanLettersList");
 const fanLettersStatus = document.getElementById("fanLettersStatus");
 
-const fanLetterModal = document.getElementById("fanLetterModal");
-const fanLetterClose = document.getElementById("fanLetterClose");
-
-const fanLetterModalMessage =
-  document.getElementById("fanLetterModalMessage");
-
-const fanLetterModalAuthor =
-  document.getElementById("fanLetterModalAuthor");
-
-const fanLetterModalDate =
-  document.getElementById("fanLetterModalDate");
+const fanLetterFolder = document.getElementById("fanLetterFolder");
+const fanFolderButton = document.getElementById("fanFolderButton");
+const fanFolderContent = document.getElementById("fanFolderContent");
 
 let fanLettersLoaded = false;
 
 
-/* OPEN ONE LETTER */
+/* CREATE ONE LETTER CARD */
 
-function openFanLetter(letter) {
+function createFanLetter(letter, index) {
 
-  fanLetterModalMessage.textContent = letter.message || "";
-  fanLetterModalAuthor.textContent =
-    "— " + (letter.name || "A fan");
+  const card = document.createElement("div");
+  card.className = "fan-letter";
 
-  fanLetterModalDate.textContent = letter.date || "";
+  const number = document.createElement("div");
+  number.className = "fan-letter-number";
 
-  fanLetterModal.classList.add("active");
-  document.body.style.overflow = "hidden";
+  number.textContent =
+    "A LITTLE LETTER · " + String(index + 1).padStart(2, "0");
 
+  const message = document.createElement("div");
+  message.className = "fan-letter-message";
+  message.textContent = letter.message || "";
+
+  const author = document.createElement("div");
+  author.className = "fan-letter-author";
+  author.textContent = "— " + (letter.name || "A fan");
+
+  const date = document.createElement("div");
+  date.className = "fan-letter-date";
+  date.textContent = letter.date || "";
+
+  card.appendChild(number);
+  card.appendChild(message);
+  card.appendChild(author);
+  card.appendChild(date);
+
+  return card;
 }
-
-
-/* CLOSE LETTER */
-
-function closeFanLetter() {
-
-  fanLetterModal.classList.remove("active");
-  document.body.style.overflow = "";
-
-}
-
-fanLetterClose.addEventListener("click", closeFanLetter);
-
-fanLetterModal.addEventListener("click", function(event) {
-
-  if (event.target === fanLetterModal) {
-    closeFanLetter();
-  }
-
-});
-
-document.addEventListener("keydown", function(event) {
-
-  if (
-    event.key === "Escape" &&
-    fanLetterModal.classList.contains("active")
-  ) {
-    closeFanLetter();
-  }
-
-});
 
 
 /* DISPLAY APPROVED LETTERS */
@@ -2706,25 +2624,23 @@ function showFanLetters(data) {
     fanLettersStatus.textContent =
       "No letters have been published yet. Be the first to leave a little note ♡";
 
-    fanLettersList.innerHTML = "";
+    fanLetterFolder.hidden = true;
     return;
-
   }
 
-  /* SORT LETTERS: OLDEST TO NEWEST */
-
+  // SORT LETTERS: OLDEST TO NEWEST
   function parseDate(dateString) {
 
     if (!dateString) return new Date(0);
 
     const value = String(dateString).trim();
 
+    // Format: dd/mm/yyyy or dd/mm/yyyy hh:mm:ss
     const vnDate = value.match(
       /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/
     );
 
     if (vnDate) {
-
       return new Date(
         Number(vnDate[3]),
         Number(vnDate[2]) - 1,
@@ -2733,15 +2649,12 @@ function showFanLetters(data) {
         Number(vnDate[5] || 0),
         Number(vnDate[6] || 0)
       );
-
     }
 
+    // Fallback for ISO date formats
     const parsed = new Date(value);
 
-    return isNaN(parsed.getTime())
-      ? new Date(0)
-      : parsed;
-
+    return isNaN(parsed.getTime()) ? new Date(0) : parsed;
   }
 
   data.sort(function(a, b) {
@@ -2753,115 +2666,36 @@ function showFanLetters(data) {
   fanLettersStatus.textContent =
     "A little love, travelling from one heart to another ♡";
 
+  fanLetterFolder.hidden = false;
 
- /* CREATE A CLUSTER OF FLOATING BUBBLES */
+  /* ADD LETTERS TO THE FOLDER */
 
-const containerWidth = fanLettersList.clientWidth;
-const isMobile = window.innerWidth <= 600;
+  data.forEach(function(letter, index) {
 
-const columns = isMobile ? 3 : 5;
-const cellWidth = Math.min(
-  116,
-  (containerWidth - 20) / columns
-);
+    const card = createFanLetter(letter, index);
 
-const cellHeight = 120;
-const rows = Math.ceil(data.length / columns);
+    fanLettersList.appendChild(card);
 
-fanLettersList.style.height =
-  Math.max(360, rows * cellHeight + 20) + "px";
-
-const clusterWidth = columns * cellWidth;
-const startX = (containerWidth - clusterWidth) / 2;
-
-const shapes = [
-  { type: "circle", emoji: "♡" },
-  { type: "oval", emoji: "♡" },
-  { type: "cat", emoji: "🐱" },
-  { type: "puppy", emoji: "🐶" },
-  { type: "wolf", emoji: "🐺" },
-  { type: "rounded", emoji: "♡" },
-  { type: "cat", emoji: "🐱" },
-  { type: "puppy", emoji: "🐶" },
-  { type: "oval", emoji: "♡" }
-];
-
-data.forEach(function(letter, index) {
-
-  const bubble = document.createElement("button");
-
-  bubble.type = "button";
-  bubble.className = "fan-bubble";
-
-  const column = index % columns;
-  const row = Math.floor(index / columns);
-
-  const width = Math.floor(Math.random() * 22) + 82;
-  const height = Math.floor(Math.random() * 22) + 82;
-
-  const left =
-    startX + column * cellWidth + (cellWidth - width) / 2;
-
-  const top =
-    row * cellHeight + (cellHeight - height) / 2 + 8;
-
-  bubble.style.width = width + "px";
-  bubble.style.height = height + "px";
-  bubble.style.left = left + "px";
-  bubble.style.top = top + "px";
-
-
-  const animalShapes = {
-  cat: "polygon(20% 28%, 12% 0%, 43% 17%, 57% 17%, 88% 0%, 80% 28%, 95% 48%, 90% 78%, 70% 96%, 30% 96%, 10% 78%, 5% 48%)",
-
-  puppy: "polygon(15% 15%, 0% 35%, 8% 75%, 28% 88%, 50% 100%, 72% 88%, 92% 75%, 100% 35%, 85% 15%, 65% 5%, 35% 5%)",
-
-  wolf: "polygon(18% 30%, 5% 0%, 40% 18%, 60% 18%, 95% 0%, 82% 30%, 95% 65%, 75% 90%, 50% 100%, 25% 90%, 5% 65%)"
-};
-
-   bubble.style.zIndex = "1";
-
-  bubble.style.setProperty(
-    "--duration",
-    (4 + Math.random() * 4) + "s"
-  );
-
-  bubble.style.setProperty(
-    "--delay",
-    (-Math.random() * 5) + "s"
-  );
-
-  bubble.setAttribute(
-    "aria-label",
-    "Open a little fan letter"
-  );
-
- const selectedShape = shapes[index % shapes.length];
-
-if (animalShapes[selectedShape.type]) {
-  bubble.style.clipPath = animalShapes[selectedShape.type];
-  bubble.style.borderRadius = "0";
-} else {
-  bubble.style.borderRadius =
-    selectedShape.type === "circle" ? "50%" :
-    selectedShape.type === "oval" ? "48%" :
-    "30%";
-}
-
-const heart = document.createElement("span");
-heart.className = "fan-bubble-heart";
-heart.textContent = selectedShape.emoji;
-bubble.appendChild(heart);
-
-  bubble.addEventListener("click", function() {
-    openFanLetter(letter);
   });
 
-  fanLettersList.appendChild(bubble);
+}
+
+/* OPEN / CLOSE LETTER FOLDER */
+
+fanFolderButton.addEventListener("click", function() {
+
+  const isOpen =
+    fanFolderButton.getAttribute("aria-expanded") === "true";
+
+  fanFolderButton.setAttribute(
+    "aria-expanded",
+    String(!isOpen)
+  );
+
+  fanFolderContent.classList.toggle("open", !isOpen);
 
 });
 
-}  
 
 /* GOOGLE SHEETS JSONP CALLBACK */
 
