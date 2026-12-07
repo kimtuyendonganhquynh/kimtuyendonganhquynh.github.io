@@ -252,7 +252,7 @@ h1 {
   </section>
 
   <div class="instructions">
-    <div class="tip"><b>⌨️ DESKTOP</b>Use ← → or A / D to move. Press SPACE or ↑ to jump.</div>
+    <div class="tip"><b>⌨️ DESKTOP</b>Use ← → or A / D to move. SPACE / ↑ to jump. CTRL to attack.</div>
     <div class="tip"><b>📱 MOBILE</b>Hold the left and right buttons to move. Tap JUMP to leap.</div>
     <div class="tip"><b>✨ YOUR MISSION</b>Collect sparkles, avoid poisonous apples and reach the princess!</div>
   </div>
@@ -318,15 +318,15 @@ h1 {
   attack:false
 };
 
-  const player = {
-    x: 65, y: 0, w: 58, h: 88,
-    vx: 0, vy: 0,
-    speed: 4.3,
-    grounded: false,
-    invincible: 0,
-    facing: 1
-    attackCooldown: 0
-  };
+const player = {
+  x: 65, y: 0, w: 58, h: 88,
+  vx: 0, vy: 0,
+  speed: 4.3,
+  grounded: false,
+  invincible: 0,
+  facing: 1,
+  attackCooldown: 0
+};
 
   const platforms = [
     {x:0, y:FLOOR, w:470, h:100},
@@ -898,8 +898,9 @@ if (player.attackCooldown > 20) {
     });
   }
 
-  bindHold('leftBtn','left');
-  bindHold('rightBtn','right');
+ bindHold('leftBtn','left');
+bindHold('rightBtn','right');
+bindHold('attackBtn','attack');
 
   document.getElementById('jumpBtn').addEventListener('pointerdown',e=>{
     e.preventDefault();
