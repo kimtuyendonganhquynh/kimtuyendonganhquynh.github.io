@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Wolf Knight | A Little World of Us</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #171014;
+  --gold: #e8c995;
+  --cream: #f5e9d5;
+  --wine: #542331;
+  --muted: #b9a58d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, #39202a, var(--bg) 70%);
+  color: var(--cream);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  overflow-x: hidden;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 5%;
+  border-bottom: 1px solid #80644855;
+}
+.brand {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+.back {
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 12px;
+  border: 1px solid #806448;
+  border-radius: 30px;
+  padding: 9px 16px;
+}
+main {
+  width: min(1050px, 94%);
+  margin: 28px auto 50px;
+}
+.intro { text-align: center; margin-bottom: 20px; }
+.eyebrow {
+  color: var(--gold);
+  letter-spacing: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+h1 {
+  margin: 8px 0;
+  font-size: clamp(27px, 5vw, 43px);
+  color: var(--gold);
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.game-shell {
+  border: 1px solid #806448;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #21151b;
+  box-shadow: 0 20px 65px #0008;
+}
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #281820;
+  border-bottom: 1px solid #80644866;
+  font-size: 12px;
+}
+.hud-item { color: var(--muted); }
+.hud strong { color: var(--gold); margin-left: 5px; }
+#game {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #30202b;
+  touch-action: none;
+}
+.game-bottom {
+  padding: 13px 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 11px;
+}
+.game-bottom strong { color: var(--gold); }
+.controls {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px 18px;
+  gap: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.control-group { display: flex; gap: 10px; }
+.control-btn {
+  width: 58px;
+  height: 54px;
+  border-radius: 15px;
+  border: 1px solid #806448;
+  background: #39232d;
+  color: var(--gold);
+  font-size: 22px;
+  font-weight: 700;
+  touch-action: none;
+}
+.control-btn:active { background: #67404a; transform: scale(.96); }
+.jump-btn { width: 78px; font-size: 13px; }
+.instructions {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.tip {
+  padding: 15px;
+  border: 1px solid #80644855;
+  border-radius: 12px;
+  background: #21151b99;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.tip b { display: block; color: var(--gold); margin-bottom: 5px; }
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #100a0edb;
+}
+.overlay.hidden { display: none; }
+.dialog {
+  width: min(420px, 100%);
+  text-align: center;
+  padding: 30px 24px;
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #39212c, #1c1218);
+  box-shadow: 0 20px 80px #0009;
+}
+.dialog .symbol { font-size: 42px; }
+.dialog h2 { color: var(--gold); margin: 12px 0 8px; }
+.dialog p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.action {
+  margin-top: 15px;
+  border: 0;
+  border-radius: 30px;
+  padding: 13px 25px;
+  background: var(--gold);
+  color: #291820;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.small-note { font-size: 10px !important; opacity: .7; }
+@media (max-width: 700px) {
+  main { margin-top: 20px; }
+  .controls { display: flex; }
+  .instructions { grid-template-columns: 1fr; gap: 8px; }
+  .tip { padding: 11px 13px; }
+  .game-bottom { font-size: 10px; }
+  header { padding: 14px 4%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">A LITTLE WORLD OF US</div>
+  <a class="back" href="index.html">← GAME CENTER</a>
+</header>
+
+<main>
+  <div class="intro">
+    <div class="eyebrow">A LITTLE ADVENTURE</div>
+    <h1>THE WOLF KNIGHT</h1>
+    <div class="subtitle">
+      A brave wolf knight. A princess waiting in the castle.<br>
+      One little adventure, made with love.
+    </div>
+  </div>
+
+  <section class="game-shell">
+    <div class="hud">
+      <div class="hud-item">✨ SPARKLES <strong id="score">0</strong></div>
+      <div class="hud-item">LEVEL <strong>01</strong></div>
+      <div class="hud-item">LIVES <strong id="lives">3</strong></div>
+    </div>
+
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <div class="game-bottom">
+      <span>Collect the <strong>✨ sparkles</strong> and avoid poisonous apples!</span>
+      <span id="status">READY FOR ADVENTURE?</span>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <button class="control-btn" id="leftBtn" aria-label="Move left">←</button>
+        <button class="control-btn" id="rightBtn" aria-label="Move right">→</button>
+      </div>
+      <button class="control-btn jump-btn" id="jumpBtn">JUMP ↑</button>
+    </div>
+  </section>
+
+  <div class="instructions">
+    <div class="tip"><b>⌨️ DESKTOP</b>Use ← → or A / D to move. Press SPACE or ↑ to jump.</div>
+    <div class="tip"><b>📱 MOBILE</b>Hold the left and right buttons to move. Tap JUMP to leap.</div>
+    <div class="tip"><b>✨ YOUR MISSION</b>Collect sparkles, avoid poisonous apples and reach the princess!</div>
+  </div>
+</main>
+
+<div class="overlay" id="startScreen">
+  <div class="dialog">
+    <div class="symbol">🐺⚔️</div>
+    <h2>The Wolf Knight</h2>
+    <p>
+      The princess is waiting inside the castle.<br>
+      Help the Wolf Knight cross the enchanted forest,<br>
+      dodge the poisonous apples and rescue her!
+    </p>
+    <button class="action" id="startBtn">START ADVENTURE</button>
+    <p class="small-note">Best played with sound off or your favorite playlist on.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="dialog">
+    <div class="symbol" id="endSymbol">👑</div>
+    <h2 id="endTitle">Adventure complete!</h2>
+    <p id="endMessage"></p>
+    <button class="action" id="restartBtn">PLAY AGAIN</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  const W = 960, H = 540;
+  const WORLD = 2300;
+  const FLOOR = 465;
+
+  const daqImg = new Image();
+  daqImg.src = '../images/daq.png';
+
+  const kimImg = new Image();
+  kimImg.src = '../images/kimtuyen.png';
+
+  const scoreEl = document.getElementById('score');
+  const livesEl = document.getElementById('lives');
+  const statusEl = document.getElementById('status');
+
+  const startScreen = document.getElementById('startScreen');
+  const endScreen = document.getElementById('endScreen');
+
+  let running = false;
+  let finished = false;
+  let camera = 0;
+  let score = 0;
+  let lives = 3;
+  let frame = 0;
+  let lastTime = 0;
+
+  const keys = { left:false, right:false, jump:false };
+
+  const player = {
+    x: 65, y: 0, w: 58, h: 88,
+    vx: 0, vy: 0,
+    speed: 4.3,
+    grounded: false,
+    invincible: 0,
+    facing: 1
+  };
+
+  const platforms = [
+    {x:0, y:FLOOR, w:470, h:100},
+    {x:540, y:FLOOR, w:390, h:100},
+    {x:1000, y:FLOOR, w:400, h:100},
+    {x:1470, y:FLOOR, w:360, h:100},
+    {x:1900, y:FLOOR, w:400, h:100},
+    {x:300, y:365, w:125, h:18},
+    {x:690, y:355, w:130, h:18},
+    {x:1110, y:360, w:135, h:18},
+    {x:1570, y:350, w:130, h:18},
+    {x:1830, y:365, w:120, h:18}
+  ];
+
+  let apples = [];
+  let sparkles = [];
+
+  function resetGame() {
+    score = 0;
+    lives = 3;
+    frame = 0;
+    camera = 0;
+    finished = false;
+
+    player.x = 65;
+    player.y = FLOOR - player.h;
+    player.vx = 0;
+    player.vy = 0;
+    player.grounded = true;
+    player.invincible = 0;
+    player.facing = 1;
+
+    apples = [
+      {x:390, y:FLOOR-28, vx:1.5, min:350, max:455, alive:true},
+      {x:780, y:FLOOR-28, vx:-1.7, min:650, max:900, alive:true},
+      {x:1190, y:FLOOR-28, vx:1.8, min:1050, max:1360, alive:true},
+      {x:1650, y:FLOOR-28, vx:-1.8, min:1500, max:1790, alive:true},
+      {x:2040, y:FLOOR-28, vx:1.6, min:1950, max:2220, alive:true}
+    ];
+
+    sparkles = [
+      {x:210,y:400,taken:false},
+      {x:350,y:310,taken:false},
+      {x:600,y:405,taken:false},
+      {x:735,y:300,taken:false},
+      {x:920,y:410,taken:false},
+      {x:1150,y:305,taken:false},
+      {x:1320,y:405,taken:false},
+      {x:1600,y:295,taken:false},
+      {x:1760,y:410,taken:false},
+      {x:1880,y:310,taken:false},
+      {x:2160,y:405,taken:false}
+    ];
+
+    updateHud();
+    statusEl.textContent = 'YOUR ADVENTURE BEGINS!';
+  }
+
+  function updateHud() {
+    scoreEl.textContent = score;
+    livesEl.textContent = '♥ '.repeat(lives).trim() || '0';
+  }
+
+  function startGame() {
+    resetGame();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    running = true;
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function endGame(won) {
+    if (finished) return;
+    finished = true;
+    running = false;
+
+    document.getElementById('endSymbol').textContent = won ? '👑✨' : '🍎';
+    document.getElementById('endTitle').textContent =
+      won ? 'The princess is rescued!' : 'The adventure pauses...';
+
+    document.getElementById('endMessage').textContent = won
+      ? `The Wolf Knight made it to the castle! You collected ${score} sparkles. The two are finally together.`
+      : 'The poisonous apples were too much this time. Take a little rest and try again!';
+
+    endScreen.classList.remove('hidden');
+  }
+
+  function hitPlayer() {
+    if (player.invincible > 0) return;
+    lives--;
+    player.invincible = 100;
+    player.vy = -8;
+    player.vx = -player.facing * 3;
+    updateHud();
+
+    if (lives <= 0) endGame(false);
+  }
+
+  function rectHit(a,b) {
+    return a.x < b.x+b.w && a.x+a.w > b.x &&
+           a.y < b.y+b.h && a.y+a.h > b.y;
+  }
+
+  function update() {
+    if (!running) return;
+    frame++;
+
+    player.vx = 0;
+    if (keys.left) {
+      player.vx = -player.speed;
+      player.facing = -1;
+    }
+    if (keys.right) {
+      player.vx = player.speed;
+      player.facing = 1;
+    }
+
+    if (keys.jump && player.grounded) {
+      player.vy = -13.5;
+      player.grounded = false;
+    }
+
+    player.x += player.vx;
+    player.x = Math.max(0, Math.min(WORLD-player.w, player.x));
+
+    player.vy += 0.62;
+    if (player.vy > 14) player.vy = 14;
+
+    const oldBottom = player.y + player.h;
+    player.y += player.vy;
+    player.grounded = false;
+
+    for (const p of platforms) {
+      const overlaps = player.x + player.w > p.x && player.x < p.x+p.w;
+      const crossedTop = oldBottom <= p.y && player.y+player.h >= p.y;
+
+      if (overlaps && crossedTop && player.vy >= 0) {
+        player.y = p.y-player.h;
+        player.vy = 0;
+        player.grounded = true;
+      }
+    }
+
+    if (player.y > H+100) hitPlayer();
+
+    for (const a of apples) {
+      if (!a.alive) continue;
+      a.x += a.vx;
+      if (a.x < a.min || a.x > a.max) a.vx *= -1;
+
+      const box = {x:a.x-17, y:a.y-23, w:34, h:38};
+      if (rectHit(player, box)) {
+        hitPlayer();
+      }
+    }
+
+    for (const s of sparkles) {
+      if (s.taken) continue;
+      const box = {x:s.x-13,y:s.y-13,w:26,h:26};
+      if (rectHit(player, box)) {
+        s.taken = true;
+        score += 1;
+        updateHud();
+      }
+    }
+
+    if (player.invincible > 0) player.invincible--;
+
+    camera = Math.max(0, Math.min(WORLD-W, player.x-W*0.36));
+
+    if (player.x > WORLD-145) endGame(true);
+  }
+
+  function roundedRect(x,y,w,h,r,color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x,y,w,h,r);
+    ctx.fill();
+  }
+
+  function drawBackground() {
+    const gradient = ctx.createLinearGradient(0,0,0,H);
+    gradient.addColorStop(0,'#382536');
+    gradient.addColorStop(1,'#17151f');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,W,H);
+
+    // Moon
+    ctx.fillStyle = '#e8c995';
+    ctx.globalAlpha = .8;
+    ctx.beginPath();
+    ctx.arc(780-camera*.08,100,37,0,Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Distant hills
+    for (let i=0;i<7;i++) {
+      const x = i*210 - (camera*.18 % 210);
+      ctx.fillStyle = i%2 ? '#342332' : '#40283a';
+      ctx.beginPath();
+      ctx.moveTo(x,390);
+      ctx.quadraticCurveTo(x+95,245,x+210,390);
+      ctx.lineTo(x+210,500);
+      ctx.lineTo(x,500);
+      ctx.fill();
+    }
+
+    // Tiny stars
+    for (let i=0;i<35;i++) {
+      const x = (i*137-camera*.3)%W;
+      const y = 35+(i*47)%210;
+      ctx.fillStyle = '#f5e9d5';
+      ctx.globalAlpha = .3 + Math.sin(frame*.04+i)*.2;
+      ctx.fillRect((x+W)%W,y,2,2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawWorld() {
+    ctx.save();
+    ctx.translate(-camera,0);
+
+    // Ground
+    for (const p of platforms) {
+      roundedRect(p.x,p.y,p.w,p.h,8,'#493044');
+      ctx.fillStyle = '#6d4b4e';
+      ctx.fillRect(p.x,p.y,p.w,8);
+      ctx.fillStyle = '#806448';
+      for(let x=p.x+15;x<p.x+p.w-5;x+=35) {
+        ctx.fillRect(x,p.y+22,13,3);
+      }
+    }
+
+    // Castle
+    drawCastle(WORLD-300, 160);
+
+    // Sparkles
+    for (const s of sparkles) {
+      if (s.taken) continue;
+      const pulse = 1 + Math.sin(frame*.12+s.x)*.15;
+      ctx.save();
+      ctx.translate(s.x,s.y);
+      ctx.scale(pulse,pulse);
+      ctx.fillStyle = '#ffe7a8';
+      ctx.shadowColor = '#f5d58a';
+      ctx.shadowBlur = 18;
+      drawStar(0,0,5,13,6);
+      ctx.restore();
+    }
+
+    // Poison apples
+    for (const a of apples) {
+      if (!a.alive) continue;
+      drawApple(a.x,a.y);
+    }
+
+    drawPlayer();
+    drawPrincess();
+
+    ctx.restore();
+  }
+
+  function drawStar(cx,cy,points,outer,inner) {
+    ctx.beginPath();
+    for(let i=0;i<points*2;i++) {
+      const r = i%2===0 ? outer : inner;
+      const a = -Math.PI/2 + i*Math.PI/points;
+      const x = cx+Math.cos(a)*r;
+      const y = cy+Math.sin(a)*r;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawApple(x,y) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.fillStyle = '#9d3547';
+    ctx.shadowColor = '#e24c5c';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(-8,0,12,0,Math.PI*2);
+    ctx.arc(8,0,12,0,Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#6d4a32';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0,-19);
+    ctx.lineTo(2,-27);
+    ctx.stroke();
+    ctx.fillStyle = '#71945a';
+    ctx.beginPath();
+    ctx.ellipse(10,-24,8,4,-.4,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#f5e9d5';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('!',-3,5);
+    ctx.restore();
+  }
+
+  function drawCastle(x,y) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.fillStyle = '#5b394b';
+    ctx.fillRect(0,100,250,210);
+    ctx.fillRect(20,50,55,90);
+    ctx.fillRect(175,50,55,90);
+    ctx.fillRect(88,25,75,115);
+
+    ctx.fillStyle = '#e8c995';
+    for(const tx of [20,175,88]) {
+      ctx.beginPath();
+      ctx.moveTo(tx,25);
+      ctx.lineTo(tx+27,0);
+      ctx.lineTo(tx+55,25);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#24151e';
+    ctx.beginPath();
+    ctx.arc(125,310,42,Math.PI,0);
+    ctx.lineTo(167,310);
+    ctx.lineTo(83,310);
+    ctx.fill();
+
+    ctx.fillStyle = '#e8c995';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE CASTLE',125,165);
+    ctx.restore();
+  }
+
+  function drawHead(img,x,y,size) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x,y,size/2,0,Math.PI*2);
+    ctx.clip();
+
+    if (img.complete && img.naturalWidth > 0) {
+      const iw=img.naturalWidth, ih=img.naturalHeight;
+      const scale=Math.max(size/iw,size/ih);
+      const sw=size/scale, sh=size/scale;
+      ctx.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,
+                    x-size/2,y-size/2,size,size);
+    } else {
+      ctx.fillStyle='#e8c995';
+      ctx.fillRect(x-size/2,y-size/2,size,size);
+      ctx.fillStyle='#38202a';
+      ctx.font='bold 13px sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText('WOLF',x,y+4);
+    }
+    ctx.restore();
+    ctx.strokeStyle='#e8c995';
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.arc(x,y,size/2,0,Math.PI*2);
+    ctx.stroke();
+  }
+
+  function drawPlayer() {
+    if (player.invincible>0 && Math.floor(frame/5)%2===0) return;
+
+    const x=player.x, y=player.y;
+    ctx.save();
+
+    // Cape
+    ctx.fillStyle='#713849';
+    ctx.beginPath();
+    ctx.moveTo(x+15,y+40);
+    ctx.lineTo(x-5,y+75);
+    ctx.lineTo(x+35,y+67);
+    ctx.closePath();
+    ctx.fill();
+
+    // Wolf ears
+    ctx.fillStyle='#77707d';
+    ctx.beginPath();
+    ctx.moveTo(x+7,y+22);
+    ctx.lineTo(x+9,y-7);
+    ctx.lineTo(x+25,y+15);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x+33,y+15);
+    ctx.lineTo(x+49,y-7);
+    ctx.lineTo(x+50,y+25);
+    ctx.fill();
+
+    // Armor body
+    roundedRect(x+7,y+36,44,38,12,'#89909a');
+    roundedRect(x+12,y+43,34,26,7,'#c0a17b');
+    ctx.fillStyle='#e8c995';
+    ctx.beginPath();
+    ctx.arc(x+29,y+55,5,0,Math.PI*2);
+    ctx.fill();
+
+    // Legs
+    roundedRect(x+10,y+69,15,17,5,'#4b3541');
+    roundedRect(x+33,y+69,15,17,5,'#4b3541');
+
+    // Sword
+    ctx.strokeStyle='#d8dce0';
+    ctx.lineWidth=5;
+    ctx.beginPath();
+    ctx.moveTo(x+48,y+48);
+    ctx.lineTo(x+68,y+20);
+    ctx.stroke();
+    ctx.strokeStyle='#e8c995';
+    ctx.lineWidth=4;
+    ctx.beginPath();
+    ctx.moveTo(x+43,y+47);
+    ctx.lineTo(x+56,y+56);
+    ctx.stroke();
+
+    // Real photo head
+    drawHead(daqImg,x+29,y+24,39);
+
+    ctx.restore();
+  }
+
+  function drawPrincess() {
+    const x=WORLD-105, y=FLOOR-95;
+    ctx.save();
+
+    // Dress
+    ctx.fillStyle='#9b5268';
+    ctx.beginPath();
+    ctx.moveTo(x-25,y+35);
+    ctx.lineTo(x-43,y+88);
+    ctx.lineTo(x+43,y+88);
+    ctx.lineTo(x+25,y+35);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle='#e8c995';
+    ctx.beginPath();
+    ctx.moveTo(x-15,y+42);
+    ctx.lineTo(x,y+60);
+    ctx.lineTo(x+15,y+42);
+    ctx.fill();
+
+    // Crown
+    ctx.fillStyle='#e8c995';
+    ctx.beginPath();
+    ctx.moveTo(x-18,y+3);
+    ctx.lineTo(x-17,y-13);
+    ctx.lineTo(x-7,y-5);
+    ctx.lineTo(x,y-18);
+    ctx.lineTo(x+8,y-5);
+    ctx.lineTo(x+18,y-13);
+    ctx.lineTo(x+18,y+3);
+    ctx.closePath();
+    ctx.fill();
+
+    drawHead(kimImg,x,y+18,43);
+    ctx.restore();
+  }
+
+  function draw() {
+    drawBackground();
+    drawWorld();
+
+    // Progress bar
+    const progress=Math.min(1,player.x/(WORLD-145));
+    ctx.fillStyle='#806448';
+    ctx.fillRect(20,18,150,5);
+    ctx.fillStyle='#e8c995';
+    ctx.fillRect(20,18,150*progress,5);
+  }
+
+  function loop(time) {
+    if (!running) return;
+    const delta=Math.min((time-lastTime)/16.67,2);
+    lastTime=time;
+
+    // Keep movement consistent across refresh rates
+    const steps=Math.max(1,Math.ceil(delta));
+    for(let i=0;i<steps;i++) update();
+
+    draw();
+    if(running) requestAnimationFrame(loop);
+  }
+
+  function setKey(name,value) {
+    keys[name]=value;
+  }
+
+  window.addEventListener('keydown',e=>{
+    if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','A','D','w','W'].includes(e.key)) {
+      e.preventDefault();
+    }
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A') setKey('left',true);
+    if(e.key==='ArrowRight'||e.key==='d'||e.key==='D') setKey('right',true);
+    if(e.key==='ArrowUp'||e.key===' '||e.key==='w'||e.key==='W') setKey('jump',true);
+  });
+
+  window.addEventListener('keyup',e=>{
+    if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A') setKey('left',false);
+    if(e.key==='ArrowRight'||e.key==='d'||e.key==='D') setKey('right',false);
+    if(e.key==='ArrowUp'||e.key===' '||e.key==='w'||e.key==='W') setKey('jump',false);
+  });
+
+  function bindHold(id,key) {
+    const el=document.getElementById(id);
+    el.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      setKey(key,true);
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(type=>{
+      el.addEventListener(type,()=>setKey(key,false));
+    });
+  }
+
+  bindHold('leftBtn','left');
+  bindHold('rightBtn','right');
+
+  document.getElementById('jumpBtn').addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    setKey('jump',true);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>{
+    document.getElementById('jumpBtn').addEventListener(type,()=>setKey('jump',false));
+  });
+
+  document.getElementById('startBtn').addEventListener('click',startGame);
+  document.getElementById('restartBtn').addEventListener('click',startGame);
+
+  resetGame();
+  draw();
+})();
+</script>
+</body>
+</html>
