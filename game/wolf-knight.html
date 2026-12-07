@@ -125,6 +125,22 @@ h1 {
   touch-action: none;
 }
 .control-btn:active { background: #67404a; transform: scale(.96); }
+  
+  .attack-btn {
+  width: 105px;
+  background: linear-gradient(145deg, #a65b47, #6d2937);
+  border-color: #e8c995;
+  color: #fff0d4;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 0 12px #a65b4755;
+}
+
+.attack-btn:active {
+  background: #c27a55;
+  transform: scale(.94);
+}
+  
 .jump-btn { width: 78px; font-size: 13px; }
 .instructions {
   margin-top: 20px;
@@ -223,12 +239,16 @@ h1 {
     </div>
 
     <div class="controls">
-      <div class="control-group">
-        <button class="control-btn" id="leftBtn" aria-label="Move left">←</button>
-        <button class="control-btn" id="rightBtn" aria-label="Move right">→</button>
-      </div>
-      <button class="control-btn jump-btn" id="jumpBtn">JUMP ↑</button>
-    </div>
+  <div class="control-group">
+    <button class="control-btn" id="leftBtn">←</button>
+    <button class="control-btn" id="rightBtn">→</button>
+  </div>
+
+  <div class="control-group">
+    <button class="control-btn jump-btn" id="jumpBtn">JUMP ↑</button>
+    <button class="control-btn attack-btn" id="attackBtn">⚔️ ATTACK</button>
+  </div>
+</div>
   </section>
 
   <div class="instructions">
@@ -291,7 +311,12 @@ h1 {
   let frame = 0;
   let lastTime = 0;
 
-  const keys = { left:false, right:false, jump:false };
+  const keys = {
+  left:false,
+  right:false,
+  jump:false,
+  attack:false
+};
 
   const player = {
     x: 65, y: 0, w: 58, h: 88,
@@ -300,6 +325,7 @@ h1 {
     grounded: false,
     invincible: 0,
     facing: 1
+    attackCooldown: 0
   };
 
   const platforms = [
@@ -332,6 +358,7 @@ h1 {
     player.grounded = true;
     player.invincible = 0;
     player.facing = 1;
+    player.attackCooldown = 0;
 
     apples = [
       {x:390, y:FLOOR-28, vx:1.5, min:350, max:455, alive:true},
@@ -446,7 +473,31 @@ h1 {
     }
 
     if (player.y > H+100) hitPlayer();
+    // ATTACK SYSTEM
+if (player.attackCooldown > 0) {
+  player.attackCooldown--;
+}
 
+if (keys.attack && player.attackCooldown === 0) {
+  player.attackCooldown = 30;
+
+  for (const a of apples) {
+    if (!a.alive) continue;
+
+    const appleCenter = a.x;
+    const playerCenter = player.x + player.w / 2;
+
+    const distance = (appleCenter - playerCenter) * player.facing;
+
+    const verticalDistance = Math.abs(a.y - (player.y + player.h / 2));
+
+    if (distance > 0 && distance < 105 && verticalDistance < 75) {
+      a.alive = false;
+      score += 2;
+      updateHud();
+    }
+  }
+}
     for (const a of apples) {
       if (!a.alive) continue;
       a.x += a.vx;
@@ -716,9 +767,31 @@ h1 {
     ctx.moveTo(x+43,y+47);
     ctx.lineTo(x+56,y+56);
     ctx.stroke();
+    
+// Sword slash effect
+if (player.attackCooldown > 20) {
+  ctx.save();
+  ctx.strokeStyle = '#ffe7a8';
+  ctx.lineWidth = 7;
+  ctx.globalAlpha = 0.85;
 
+  const slashX = player.facing === 1 ? x + 55 : x - 15;
+
+  ctx.beginPath();
+  ctx.arc(
+    slashX,
+    y + 37,
+    38,
+    player.facing === 1 ? -1.2 : 2.0,
+    player.facing === 1 ? 0.8 : 4.0
+  );
+  ctx.stroke();
+
+  ctx.restore();
+}
+    
     // Real photo head
-    drawHead(daqImg,x+29,y+24,39);
+    drawHead(daqImg,x+29,y+24,52);
 
     ctx.restore();
   }
@@ -757,7 +830,7 @@ h1 {
     ctx.closePath();
     ctx.fill();
 
-    drawHead(kimImg,x,y+18,43);
+    drawHead(kimImg,x,y+18,56);
     ctx.restore();
   }
 
@@ -797,12 +870,20 @@ h1 {
     if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A') setKey('left',true);
     if(e.key==='ArrowRight'||e.key==='d'||e.key==='D') setKey('right',true);
     if(e.key==='ArrowUp'||e.key===' '||e.key==='w'||e.key==='W') setKey('jump',true);
+    if (e.key === 'Control') {
+        e.preventDefault();
+  setKey('attack', true);
+}
   });
 
   window.addEventListener('keyup',e=>{
     if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A') setKey('left',false);
     if(e.key==='ArrowRight'||e.key==='d'||e.key==='D') setKey('right',false);
     if(e.key==='ArrowUp'||e.key===' '||e.key==='w'||e.key==='W') setKey('jump',false);
+    if (e.key === 'Control') {
+  e.preventDefault();
+  setKey('attack', false);
+}
   });
 
   function bindHold(id,key) {
