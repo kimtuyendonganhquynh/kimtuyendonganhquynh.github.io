@@ -829,3 +829,144 @@ footer {
     animation: none;
   }
 }
+/* =========================================
+   HIT JUDGEMENT EFFECTS
+========================================= */
+
+#judgement {
+  display: inline-block;
+  transition: .2s;
+}
+
+#judgement.judgement-pop {
+  animation: judgementPop .4s ease;
+}
+
+#judgement[data-judgement="perfect"] {
+  color: #fff0c9;
+  text-shadow: 0 0 12px #e8c995, 0 0 25px #e8c995;
+}
+
+#judgement[data-judgement="great"] {
+  color: #e8c995;
+  text-shadow: 0 0 12px #e8c99588;
+}
+
+#judgement[data-judgement="good"] {
+  color: #d9b8c2;
+  text-shadow: 0 0 10px #d9b8c288;
+}
+
+#judgement[data-judgement="miss"],
+#judgement[data-judgement="wrong"] {
+  color: #ff7777;
+  text-shadow: 0 0 12px #ff4444aa;
+}
+
+@keyframes judgementPop {
+  0% {
+    transform: scale(.7);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* LANE HIT FLASH */
+
+.lane-hit-effect {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 25%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(232, 201, 149, .35),
+    rgba(255, 240, 201, .12)
+  );
+  animation: laneHitFlash .4s ease forwards;
+}
+
+@keyframes laneHitFlash {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* COMBO COUNTER */
+
+#combo.combo-pop {
+  animation: comboPop .35s ease;
+  color: #fff0c9;
+  text-shadow: 0 0 15px #e8c995;
+}
+
+@keyframes comboPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+
+/* COMBO MILESTONE */
+
+.combo-milestone {
+  position: absolute;
+  z-index: 10;
+  top: 35%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  animation: milestoneAppear 1.4s ease forwards;
+  text-shadow: 0 0 15px #e8c995;
+}
+
+.combo-milestone span {
+  display: block;
+  color: #fff0c9;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 5px;
+}
+
+.combo-milestone strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--gold);
+  font-size: clamp(24px, 5vw, 38px);
+  letter-spacing: 3px;
+}
+
+@keyframes milestoneAppear {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -35%) scale(.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -70%) scale(1);
+  }
+}
