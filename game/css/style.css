@@ -22,14 +22,78 @@ body {
   font-family: 'Be Vietnam Pro', sans-serif;
 }
 
+/* CINEMATIC COUPLE BACKGROUND */
+
+body {
+  position: relative;
+  isolation: isolate;
+  background: #171014;
+}
+
+/* Couple photo */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image: url("../../images/couple1.jpg");
+  background-size: cover;
+  background-position: center 25%;
+  background-repeat: no-repeat;
+  opacity: 0.42;
+  filter: saturate(0.8);
+  transform: scale(1.02);
+}
+
+/* Burgundy overlay */
 .background-glow {
   position: fixed;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 15%, #572b382e, transparent 55%),
-    radial-gradient(ellipse at 10% 90%, #80644817, transparent 45%);
-  z-index: -1;
+    linear-gradient(
+      90deg,
+      rgba(23,16,20,0.82),
+      rgba(23,16,20,0.45),
+      rgba(23,16,20,0.82)
+    ),
+    linear-gradient(
+      180deg,
+      rgba(23,16,20,0.35),
+      rgba(23,16,20,0.68)
+    ),
+    radial-gradient(
+      circle at 50% 35%,
+      transparent 0%,
+      rgba(23,16,20,0.35) 75%
+    );
+}
+
+/* Subtle golden particles */
+.background-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 15% 25%, #e8c99588 50%, transparent 100%),
+    radial-gradient(2px 2px at 75% 20%, #e8c99566 50%, transparent 100%),
+    radial-gradient(2px 2px at 45% 70%, #e8c99577 50%, transparent 100%),
+    radial-gradient(2px 2px at 85% 80%, #e8c99566 50%, transparent 100%);
+  background-size: 320px 320px;
+  animation: goldenParticles 12s linear infinite;
+}
+
+@keyframes goldenParticles {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100px); }
+}
+
+@media (max-width: 650px) {
+  body::before {
+    background-position: center center;
+    opacity: 0.32;
+  }
 }
 
 button {
@@ -528,5 +592,240 @@ footer {
 
   .playfield {
     height: 390px;
+  }
+}
+/* =========================================
+   RHYTHM ROOM – CINEMATIC LUXURY UPGRADE
+========================================= */
+
+/* Glass effect for panels */
+.feature,
+.song-card,
+.game-stats,
+.rescue-card {
+  background: rgba(33, 23, 29, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  transition: background .3s, border-color .3s, box-shadow .3s;
+}
+
+.feature:hover {
+  border-color: #e8c99588;
+  box-shadow: 0 0 25px #e8c99518;
+  transform: translateY(-3px);
+}
+
+.song-card:hover,
+.song-card.selected {
+  box-shadow: 0 0 22px #e8c99522;
+}
+
+/* Playfield – translucent glass */
+.playfield {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(48, 27, 39, 0.65),
+      rgba(23, 16, 20, 0.76)
+    );
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid #e8c99577;
+  border-bottom: 3px solid var(--gold);
+  box-shadow:
+    0 0 25px rgba(232, 201, 149, 0.08),
+    inset 0 0 35px rgba(232, 201, 149, 0.04);
+}
+
+/* Soft lane lighting */
+.playfield::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(232, 201, 149, 0.025),
+      transparent 25%,
+      rgba(232, 201, 149, 0.045) 50%,
+      transparent 75%,
+      rgba(232, 201, 149, 0.025)
+    );
+  animation: laneGlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes laneGlow {
+  from { opacity: .35; }
+  to { opacity: 1; }
+}
+
+/* Hit line – golden pulse */
+.hit-line {
+  box-shadow:
+    0 0 8px var(--gold),
+    0 0 20px rgba(232, 201, 149, 0.55);
+  animation: hitLinePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes hitLinePulse {
+  0%, 100% {
+    box-shadow: 0 0 8px var(--gold);
+  }
+  50% {
+    box-shadow:
+      0 0 15px var(--gold),
+      0 0 28px rgba(232, 201, 149, 0.5);
+  }
+}
+
+/* Notes – luminous golden effect */
+.note {
+  background: linear-gradient(
+    90deg,
+    #b98b55,
+    #fff0c9,
+    #e8c995,
+    #fff0c9
+  );
+  background-size: 200% 100%;
+  border: 1px solid #fff0c9;
+  box-shadow:
+    0 0 8px #e8c995,
+    0 0 16px rgba(232, 201, 149, 0.75),
+    0 0 28px rgba(232, 201, 149, 0.3);
+  animation:
+    noteGlow 1s ease-in-out infinite alternate,
+    noteShimmer 2s linear infinite;
+  z-index: 3;
+}
+
+@keyframes noteGlow {
+  from {
+    filter: brightness(.9);
+    box-shadow: 0 0 8px #e8c995;
+  }
+  to {
+    filter: brightness(1.3);
+    box-shadow:
+      0 0 12px #fff0c9,
+      0 0 25px #e8c995;
+  }
+}
+
+@keyframes noteShimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+
+/* Energy bar – luxury gradient */
+.energy-track {
+  height: 10px;
+  background: rgba(73, 53, 59, 0.85);
+  border: 1px solid #80644866;
+  box-shadow: inset 0 1px 4px #00000066;
+}
+
+.energy-fill {
+  background: linear-gradient(
+    90deg,
+    #a85b58,
+    #e8b978,
+    #fff0c9
+  );
+  background-size: 200% 100%;
+  border-radius: 10px;
+  box-shadow:
+    0 0 8px rgba(232, 201, 149, 0.6),
+    0 0 15px rgba(232, 201, 149, 0.25);
+  animation: energyShimmer 3s linear infinite;
+}
+
+@keyframes energyShimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+
+/* Lane buttons */
+.lane-button {
+  background: rgba(56, 35, 44, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: .15s ease;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+.lane-button:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 15px #e8c99533;
+}
+
+.lane-button:active {
+  transform: scale(.94);
+  background: var(--gold);
+  color: var(--bg);
+  box-shadow: 0 0 22px #e8c995aa;
+}
+
+/* Main button glow */
+.primary-button {
+  box-shadow: 0 4px 18px rgba(232, 201, 149, 0.15);
+}
+
+.primary-button:hover {
+  box-shadow: 0 5px 25px rgba(232, 201, 149, 0.35);
+}
+
+/* Screen transitions */
+.screen.active {
+  animation: cinematicAppear .5s ease both;
+}
+
+@keyframes cinematicAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Topbar glass */
+.topbar {
+  background: rgba(23, 16, 20, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Mobile adjustments */
+@media (max-width: 650px) {
+  .playfield {
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  .feature:hover {
+    transform: none;
+  }
+
+  .note {
+    box-shadow:
+      0 0 8px #e8c995,
+      0 0 15px rgba(232, 201, 149, 0.6);
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .note,
+  .hit-line,
+  .energy-fill,
+  .playfield::after {
+    animation: none;
   }
 }
