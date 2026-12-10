@@ -1,1 +1,417 @@
+const songs = [
+  { title: "Có mình và ta", file: "1.CoMinhVaTa.mp3" },
+  { title: "Thôi miên", file: "2.ThoiMien.mp3" },
+  { title: "Single Mom", file: "3.SingleMom.mp3" },
+  { title: "Phép màu", file: "4.PhepMau.mp3" },
+  { title: "Đóa hoa xinh sẽ lung linh", file: "5.DoaHoaXinh.mp3" },
+  { title: "Một nhà", file: "6.MotNha.mp3" },
+  { title: "Một đời", file: "7.MotDoi.mp3" },
+  { title: "Good Goodbye", file: "8.GoodGoodbye.mp3" },
+  { title: "Nothing's Gonna Change My Love for You", file: "9.NothingsGonnaChangeMyLoveForYou.mp3" },
+  { title: "Cám ơn tình yêu", file: "10.CamOnTinhYeu.mp3" }
+];
 
+const audio = document.getElementById("music-audio");
+const screens = document.querySelectorAll(".screen");
+const songList = document.getElementById("song-list");
+
+let selectedSong = null;
+let difficulty = "easy";
+let energy = 100;
+let score = 0;
+let combo = 0;
+let rescueUsed = false;
+let gamePaused = false;
+let gameEnded = false;
+let noteTimer = null;
+let animationFrame = null;
+let notes = [];
+let noteInterval = 750;
+let speed = 300;
+let spawnTimer = 0;
+let lastFrame = 0;
+let quizInterval = null;
+
+function showScreen(id) {
+  screens.forEach(screen => screen.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function buildSongList() {
+  songs.forEach((song, index) => {
+    const button = document.createElement("button");
+    button.className = "song-card";
+    button.innerHTML = `
+      <span class="song-number">${String(index + 1).padStart(2, "0")}</span>
+      <span class="song-name">${song.title}<small>FULL VERSION</small></span>
+    `;
+
+    button.addEventListener("click", () => {
+      selectedSong = index;
+      document.querySelectorAll(".song-card").forEach(card =>
+        card.classList.remove("selected")
+      );
+      button.classList.add("selected");
+      document.getElementById("play-button").disabled = false;
+    });
+
+    songList.appendChild(button);
+  });
+}
+
+buildSongList();
+
+document.getElementById("start-button").onclick = () => {
+  showScreen("select-screen");
+};
+
+document.getElementById("back-home").onclick = () => {
+  showScreen("home-screen");
+};
+
+document.querySelectorAll(".difficulty").forEach(button => {
+  button.addEventListener("click", () => {
+    difficulty = button.dataset.level;
+    document.querySelectorAll(".difficulty").forEach(item =>
+      item.classList.remove("active")
+    );
+    button.classList.add("active");
+  });
+});
+
+document.getElementById("play-button").onclick = startGame;
+
+function startGame() {
+  if (selectedSong === null) return;
+
+  clearInterval(quizInterval);
+  cancelAnimationFrame(animationFrame);
+  clearInterval(noteTimer);
+
+  energy = 100;
+  score = 0;
+  combo = 0;
+  rescueUsed = false;
+  gamePaused = false;
+  gameEnded = false;
+  notes = [];
+  spawnTimer = 0;
+  lastFrame = 0;
+
+  const settings = {
+    easy: { interval: 850, speed: 270 },
+    normal: { interval: 650, speed: 340 },
+    hard: { interval: 480, speed: 420 }
+  };
+
+  noteInterval = settings[difficulty].interval;
+  speed = settings[difficulty].speed;
+
+  const song = songs[selectedSong];
+
+  document.getElementById("current-song").textContent = song.title;
+  document.getElementById("current-difficulty").textContent = difficulty.toUpperCase();
+
+  audio.pause();
+  audio.src = "songs/" + encodeURIComponent(song.file);
+  audio.currentTime = 0;
+
+  document.getElementById("score").textContent = "000000";
+  document.getElementById("judgement").textContent = "READY";
+  document.getElementById("playfield").querySelectorAll(".note").forEach(note => note.remove());
+
+  updateEnergy();
+  updateCombo();
+  showScreen("game-screen");
+
+  audio.play().then(() => {
+    animationFrame = requestAnimationFrame(gameLoop);
+  }).catch(() => {
+    alert("Cannot play this song. Please check the MP3 file name and location in game/songs/.");
+    showScreen("select-screen");
+  });
+}
+
+function gameLoop(timestamp) {
+  if (gameEnded || gamePaused) return;
+
+  if (!lastFrame) lastFrame = timestamp;
+  const delta = Math.min((timestamp - lastFrame) / 1000, 0.05);
+  lastFrame = timestamp;
+
+  spawnTimer += delta * 1000;
+
+  while (spawnTimer >= noteInterval) {
+    spawnTimer -= noteInterval;
+    spawnNote();
+  }
+
+  notes.forEach(note => {
+    note.y += speed * delta;
+    note.element.style.top = note.y + "px";
+
+    if (note.y > 470) {
+      missNote(note);
+    }
+  });
+
+  if (audio.ended) {
+    finishGame();
+    return;
+  }
+
+  animationFrame = requestAnimationFrame(gameLoop);
+}
+
+function spawnNote() {
+  if (gameEnded || gamePaused) return;
+
+  const lane = Math.floor(Math.random() * 4);
+  const element = document.createElement("div");
+  element.className = "note";
+  element.style.left = (lane * 25 + 12.5) + "%";
+  element.style.top = "-15px";
+
+  document.getElementById("playfield").appendChild(element);
+
+  notes.push({
+    lane,
+    y: -15,
+    element,
+    judged: false
+  });
+}
+
+function hitLane(lane) {
+  if (gameEnded || gamePaused) return;
+
+  const candidates = notes.filter(note =>
+    note.lane === lane && !note.judged
+  );
+
+  if (!candidates.length) {
+    changeEnergy(-10);
+    combo = 0;
+    updateCombo();
+    showJudgement("WRONG");
+    return;
+  }
+
+  const target = candidates.reduce((closest, note) =>
+    Math.abs(note.y - 390) < Math.abs(closest.y - 390) ? note : closest
+  );
+
+  const distance = Math.abs(target.y - 390);
+
+  if (distance > 85) {
+    changeEnergy(-10);
+    combo = 0;
+    updateCombo();
+    showJudgement("WRONG");
+    return;
+  }
+
+  target.judged = true;
+  target.element.remove();
+  notes = notes.filter(note => note !== target);
+
+  if (distance <= 30) {
+    score += 100;
+    combo++;
+    showJudgement("PERFECT");
+  } else {
+    score += 60;
+    combo++;
+    showJudgement("GREAT");
+  }
+
+  document.getElementById("score").textContent =
+    String(score).padStart(6, "0");
+
+  updateCombo();
+}
+
+function missNote(note) {
+  if (note.judged) return;
+
+  note.judged = true;
+  note.element.remove();
+  notes = notes.filter(item => item !== note);
+
+  combo = 0;
+  updateCombo();
+  changeEnergy(-15);
+  showJudgement("MISS");
+}
+
+function changeEnergy(amount) {
+  energy = Math.max(0, Math.min(100, energy + amount));
+  updateEnergy();
+
+  if (energy <= 0) {
+    if (!rescueUsed) {
+      openRescue();
+    } else {
+      endGame();
+    }
+  }
+}
+
+function updateEnergy() {
+  document.getElementById("energy-fill").style.width = energy + "%";
+  document.getElementById("energy-value").textContent = energy + "%";
+}
+
+function updateCombo() {
+  document.getElementById("combo").textContent = combo;
+}
+
+function showJudgement(text) {
+  document.getElementById("judgement").textContent = text;
+}
+
+const questions = [
+  {
+    question: "Which song is currently featured in this game?",
+    answers: ["Có mình và ta", "Một nhà", "Phép màu", "Thôi miên"],
+    correct: 0
+  },
+  {
+    question: "How many lanes does Rhythm Room have?",
+    answers: ["2 lanes", "3 lanes", "4 lanes", "5 lanes"],
+    correct: 2
+  },
+  {
+    question: "How many Song Cards are planned in the collection?",
+    answers: ["10", "40", "70", "80"],
+    correct: 2
+  }
+];
+
+function openRescue() {
+  gamePaused = true;
+  rescueUsed = true;
+  audio.pause();
+  cancelAnimationFrame(animationFrame);
+
+  const question = questions[Math.floor(Math.random() * questions.length)];
+
+  document.getElementById("quiz-question").textContent = question.question;
+
+  const answers = document.getElementById("quiz-answers");
+  answers.innerHTML = "";
+
+  question.answers.forEach((answer, index) => {
+    const button = document.createElement("button");
+    button.className = "quiz-answer";
+    button.textContent = answer;
+
+    button.onclick = () => {
+      clearInterval(quizInterval);
+
+      if (index === question.correct) {
+        energy = 30;
+        updateEnergy();
+        showScreen("game-screen");
+        gamePaused = false;
+        audio.play();
+        lastFrame = 0;
+        animationFrame = requestAnimationFrame(gameLoop);
+      } else {
+        endGame();
+      }
+    };
+
+    answers.appendChild(button);
+  });
+
+  let time = 20;
+  document.getElementById("quiz-timer").textContent = time + " seconds";
+  showScreen("rescue-screen");
+
+  quizInterval = setInterval(() => {
+    time--;
+    document.getElementById("quiz-timer").textContent = time + " seconds";
+
+    if (time <= 0) {
+      clearInterval(quizInterval);
+      endGame();
+    }
+  }, 1000);
+}
+
+function finishGame() {
+  gameEnded = true;
+  clearInterval(quizInterval);
+  cancelAnimationFrame(animationFrame);
+  audio.pause();
+
+  document.getElementById("result-title").textContent = "SONG CLEARED";
+  document.getElementById("result-score").textContent = score.toLocaleString();
+  document.getElementById("result-message").textContent =
+    rescueUsed
+      ? "You made it to the end! Your rescue chance was used."
+      : "Amazing! You completed the song.";
+
+  showScreen("result-screen");
+}
+
+function endGame() {
+  gameEnded = true;
+  gamePaused = false;
+  clearInterval(quizInterval);
+  cancelAnimationFrame(animationFrame);
+  audio.pause();
+
+  document.getElementById("result-title").textContent = "GAME OVER";
+  document.getElementById("result-score").textContent = score.toLocaleString();
+  document.getElementById("result-message").textContent =
+    "Your energy ran out. Try again and beat your score!";
+
+  showScreen("result-screen");
+}
+
+document.getElementById("pause-button").onclick = () => {
+  if (gameEnded) return;
+
+  if (gamePaused) {
+    gamePaused = false;
+    audio.play();
+    lastFrame = 0;
+    animationFrame = requestAnimationFrame(gameLoop);
+    document.getElementById("pause-button").textContent = "Ⅱ PAUSE";
+  } else {
+    gamePaused = true;
+    audio.pause();
+    cancelAnimationFrame(animationFrame);
+    document.getElementById("pause-button").textContent = "▶ RESUME";
+  }
+};
+
+document.getElementById("quit-button").onclick = () => {
+  gameEnded = true;
+  gamePaused = false;
+  audio.pause();
+  cancelAnimationFrame(animationFrame);
+  clearInterval(quizInterval);
+  showScreen("select-screen");
+};
+
+document.getElementById("again-button").onclick = startGame;
+
+document.getElementById("songs-button").onclick = () => {
+  audio.pause();
+  showScreen("select-screen");
+};
+
+document.addEventListener("keydown", event => {
+  const keys = { d: 0, f: 1, j: 2, k: 3 };
+  const lane = keys[event.key.toLowerCase()];
+  if (lane !== undefined) hitLane(lane);
+});
+
+document.querySelectorAll(".lane-button").forEach(button => {
+  button.addEventListener("pointerdown", () => {
+    hitLane(Number(button.dataset.lane));
+  });
+});
