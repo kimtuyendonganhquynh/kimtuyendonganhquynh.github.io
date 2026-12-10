@@ -11,6 +11,8 @@ const songs = [
   { title: "Cám ơn tình yêu", file: "10.CamOnTinhYeu.mp3" }
 ];
 
+window.rhythmSongs = songs;
+
 const audio = document.getElementById("music-audio");
 const screens = document.querySelectorAll(".screen");
 const songList = document.getElementById("song-list");
@@ -30,6 +32,8 @@ let speed = 300;
 let spawnTimer = 0;
 let lastFrame = 0;
 let quizInterval = null;
+let beatmapEvents = null;
+let beatmapIndex = 0;
 
 function showScreen(id) {
   screens.forEach(screen => screen.classList.remove("active"));
@@ -110,6 +114,23 @@ function startGame() {
   speed = settings[difficulty].speed;
 
   const song = songs[selectedSong];
+  
+  const beatmapKey = `rhythmBeatmap_v1_${selectedSong}_${difficulty}`;
+
+try {
+  const savedBeatmap = localStorage.getItem(beatmapKey);
+  beatmapEvents = savedBeatmap ? JSON.parse(savedBeatmap) : null;
+
+  if (!Array.isArray(beatmapEvents) || beatmapEvents.length === 0) {
+    beatmapEvents = null;
+  } else {
+    beatmapEvents.sort((a, b) => a.time - b.time);
+  }
+} catch (error) {
+  beatmapEvents = null;
+}
+
+beatmapIndex = 0;
 
   document.getElementById("current-song").textContent = song.title;
   document.getElementById("current-difficulty").textContent =
@@ -147,14 +168,31 @@ function gameLoop(timestamp) {
   const delta = Math.min((timestamp - lastFrame) / 1000, 0.05);
   lastFrame = timestamp;
 
-  spawnTimer += delta * 1000;
+  if (beatmapEvents) {
+    const travelTime = 405 / speed;
 
-  while (spawnTimer >= noteInterval) {
-    spawnTimer -= noteInterval;
-    spawnNote();
+    while (
+      beatmapIndex < beatmapEvents.length &&
+      beatmapEvents[beatmapIndex].time <= audio.currentTime + travelTime
+    ) {
+      const event = beatmapEvents[beatmapIndex];
+
+      if (event.time >= audio.currentTime - 0.15) {
+        spawnNote(event.lane);
+      }
+
+      beatmapIndex++;
+    }
+  } else {
+    spawnTimer += delta * 1000;
+
+    while (spawnTimer >= noteInterval) {
+      spawnTimer -= noteInterval;
+      spawnNote();
+    }
   }
 
-  notes.forEach(note => {
+  [...notes].forEach(note => {
     note.y += speed * delta;
     note.element.style.top = note.y + "px";
 
@@ -171,10 +209,13 @@ function gameLoop(timestamp) {
   animationFrame = requestAnimationFrame(gameLoop);
 }
 
-function spawnNote() {
+function spawnNote(laneOverride = null) {
   if (gameEnded || gamePaused) return;
 
-  const lane = Math.floor(Math.random() * 4);
+  const lane = laneOverride === null
+    ? Math.floor(Math.random() * 4)
+    : laneOverride;
+
   const element = document.createElement("div");
 
   element.className = "note";
@@ -532,6 +573,7 @@ document.getElementById("songs-button").onclick = () => {
 /* KEYBOARD CONTROLS */
 
 document.addEventListener("keydown", event => {
+  if (window.rhythmEditorActive) return;
   if (event.repeat) return;
 
   const keys = { d: 0, f: 1, j: 2, k: 3 };
