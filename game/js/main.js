@@ -23,7 +23,6 @@ let combo = 0;
 let rescueUsed = false;
 let gamePaused = false;
 let gameEnded = false;
-let noteTimer = null;
 let animationFrame = null;
 let notes = [];
 let noteInterval = 750;
@@ -48,9 +47,11 @@ function buildSongList() {
 
     button.addEventListener("click", () => {
       selectedSong = index;
+
       document.querySelectorAll(".song-card").forEach(card =>
         card.classList.remove("selected")
       );
+
       button.classList.add("selected");
       document.getElementById("play-button").disabled = false;
     });
@@ -72,9 +73,11 @@ document.getElementById("back-home").onclick = () => {
 document.querySelectorAll(".difficulty").forEach(button => {
   button.addEventListener("click", () => {
     difficulty = button.dataset.level;
+
     document.querySelectorAll(".difficulty").forEach(item =>
       item.classList.remove("active")
     );
+
     button.classList.add("active");
   });
 });
@@ -86,7 +89,6 @@ function startGame() {
 
   clearInterval(quizInterval);
   cancelAnimationFrame(animationFrame);
-  clearInterval(noteTimer);
 
   energy = 100;
   score = 0;
@@ -110,7 +112,8 @@ function startGame() {
   const song = songs[selectedSong];
 
   document.getElementById("current-song").textContent = song.title;
-  document.getElementById("current-difficulty").textContent = difficulty.toUpperCase();
+  document.getElementById("current-difficulty").textContent =
+    difficulty.toUpperCase();
 
   audio.pause();
   audio.src = "songs/" + encodeURIComponent(song.file);
@@ -118,7 +121,11 @@ function startGame() {
 
   document.getElementById("score").textContent = "000000";
   document.getElementById("judgement").textContent = "READY";
-  document.getElementById("playfield").querySelectorAll(".note").forEach(note => note.remove());
+  document.getElementById("pause-button").textContent = "Ⅱ PAUSE";
+
+  document.getElementById("playfield")
+    .querySelectorAll(".note")
+    .forEach(note => note.remove());
 
   updateEnergy();
   updateCombo();
@@ -136,6 +143,7 @@ function gameLoop(timestamp) {
   if (gameEnded || gamePaused) return;
 
   if (!lastFrame) lastFrame = timestamp;
+
   const delta = Math.min((timestamp - lastFrame) / 1000, 0.05);
   lastFrame = timestamp;
 
@@ -168,6 +176,7 @@ function spawnNote() {
 
   const lane = Math.floor(Math.random() * 4);
   const element = document.createElement("div");
+
   element.className = "note";
   element.style.left = (lane * 25 + 12.5) + "%";
   element.style.top = "-15px";
@@ -181,6 +190,66 @@ function spawnNote() {
     judged: false
   });
 }
+
+/* HIT EFFECT */
+
+function flashLane(lane) {
+  const playfield = document.getElementById("playfield");
+  const effect = document.createElement("div");
+
+  effect.className = "lane-hit-effect";
+  effect.style.left = (lane * 25) + "%";
+
+  playfield.appendChild(effect);
+
+  setTimeout(() => effect.remove(), 450);
+}
+
+function showJudgement(label) {
+  const element = document.getElementById("judgement");
+
+  element.textContent = label;
+  element.className = "";
+
+  element.dataset.judgement = label.toLowerCase();
+
+  void element.offsetWidth;
+
+  element.classList.add("judgement-pop");
+}
+
+/* COMBO EFFECT */
+
+function showComboMilestone() {
+  const playfield = document.getElementById("playfield");
+  const popup = document.createElement("div");
+
+  popup.className = "combo-milestone";
+  popup.innerHTML = `
+    <span>INCREDIBLE</span>
+    <strong>${combo} COMBO</strong>
+  `;
+
+  playfield.appendChild(popup);
+
+  setTimeout(() => popup.remove(), 1400);
+}
+
+function updateCombo(checkMilestone = false) {
+  const element = document.getElementById("combo");
+
+  element.textContent = combo;
+
+  if (checkMilestone && [50, 100, 200].includes(combo)) {
+    element.classList.remove("combo-pop");
+    void element.offsetWidth;
+    element.classList.add("combo-pop");
+
+    showComboMilestone();
+  }
+}
+
+/* HIT DETECTION */
 
 function hitLane(lane) {
   if (gameEnded || gamePaused) return;
@@ -198,7 +267,9 @@ function hitLane(lane) {
   }
 
   const target = candidates.reduce((closest, note) =>
-    Math.abs(note.y - 390) < Math.abs(closest.y - 390) ? note : closest
+    Math.abs(note.y - 390) < Math.abs(closest.y - 390)
+      ? note
+      : closest
   );
 
   const distance = Math.abs(target.y - 390);
@@ -213,22 +284,31 @@ function hitLane(lane) {
 
   target.judged = true;
   target.element.remove();
+
   notes = notes.filter(note => note !== target);
 
-  if (distance <= 30) {
+  flashLane(lane);
+
+  if (distance <= 25) {
     score += 100;
     combo++;
     showJudgement("PERFECT");
+
+  } else if (distance <= 55) {
+    score += 80;
+    combo++;
+    showJudgement("GREAT");
+
   } else {
     score += 60;
     combo++;
-    showJudgement("GREAT");
+    showJudgement("GOOD");
   }
 
   document.getElementById("score").textContent =
     String(score).padStart(6, "0");
 
-  updateCombo();
+  updateCombo(true);
 }
 
 function missNote(note) {
@@ -236,16 +316,21 @@ function missNote(note) {
 
   note.judged = true;
   note.element.remove();
+
   notes = notes.filter(item => item !== note);
 
   combo = 0;
   updateCombo();
+
   changeEnergy(-15);
   showJudgement("MISS");
 }
 
+/* ENERGY SYSTEM */
+
 function changeEnergy(amount) {
   energy = Math.max(0, Math.min(100, energy + amount));
+
   updateEnergy();
 
   if (energy <= 0) {
@@ -258,17 +343,14 @@ function changeEnergy(amount) {
 }
 
 function updateEnergy() {
-  document.getElementById("energy-fill").style.width = energy + "%";
-  document.getElementById("energy-value").textContent = energy + "%";
+  document.getElementById("energy-fill").style.width =
+    energy + "%";
+
+  document.getElementById("energy-value").textContent =
+    energy + "%";
 }
 
-function updateCombo() {
-  document.getElementById("combo").textContent = combo;
-}
-
-function showJudgement(text) {
-  document.getElementById("judgement").textContent = text;
-}
+/* RESCUE QUIZ */
 
 const questions = [
   {
@@ -291,18 +373,22 @@ const questions = [
 function openRescue() {
   gamePaused = true;
   rescueUsed = true;
+
   audio.pause();
   cancelAnimationFrame(animationFrame);
 
-  const question = questions[Math.floor(Math.random() * questions.length)];
+  const question =
+    questions[Math.floor(Math.random() * questions.length)];
 
-  document.getElementById("quiz-question").textContent = question.question;
+  document.getElementById("quiz-question").textContent =
+    question.question;
 
   const answers = document.getElementById("quiz-answers");
   answers.innerHTML = "";
 
   question.answers.forEach((answer, index) => {
     const button = document.createElement("button");
+
     button.className = "quiz-answer";
     button.textContent = answer;
 
@@ -312,11 +398,17 @@ function openRescue() {
       if (index === question.correct) {
         energy = 30;
         updateEnergy();
+
         showScreen("game-screen");
         gamePaused = false;
-        audio.play();
-        lastFrame = 0;
-        animationFrame = requestAnimationFrame(gameLoop);
+
+        audio.play().then(() => {
+          lastFrame = 0;
+          animationFrame = requestAnimationFrame(gameLoop);
+        }).catch(() => {
+          endGame();
+        });
+
       } else {
         endGame();
       }
@@ -326,12 +418,17 @@ function openRescue() {
   });
 
   let time = 20;
-  document.getElementById("quiz-timer").textContent = time + " seconds";
+
+  document.getElementById("quiz-timer").textContent =
+    time + " seconds";
+
   showScreen("rescue-screen");
 
   quizInterval = setInterval(() => {
     time--;
-    document.getElementById("quiz-timer").textContent = time + " seconds";
+
+    document.getElementById("quiz-timer").textContent =
+      time + " seconds";
 
     if (time <= 0) {
       clearInterval(quizInterval);
@@ -340,14 +437,22 @@ function openRescue() {
   }, 1000);
 }
 
+/* RESULTS */
+
 function finishGame() {
   gameEnded = true;
+
   clearInterval(quizInterval);
   cancelAnimationFrame(animationFrame);
+
   audio.pause();
 
-  document.getElementById("result-title").textContent = "SONG CLEARED";
-  document.getElementById("result-score").textContent = score.toLocaleString();
+  document.getElementById("result-title").textContent =
+    "SONG CLEARED";
+
+  document.getElementById("result-score").textContent =
+    score.toLocaleString();
+
   document.getElementById("result-message").textContent =
     rescueUsed
       ? "You made it to the end! Your rescue chance was used."
@@ -359,41 +464,61 @@ function finishGame() {
 function endGame() {
   gameEnded = true;
   gamePaused = false;
+
   clearInterval(quizInterval);
   cancelAnimationFrame(animationFrame);
+
   audio.pause();
 
-  document.getElementById("result-title").textContent = "GAME OVER";
-  document.getElementById("result-score").textContent = score.toLocaleString();
+  document.getElementById("result-title").textContent =
+    "GAME OVER";
+
+  document.getElementById("result-score").textContent =
+    score.toLocaleString();
+
   document.getElementById("result-message").textContent =
     "Your energy ran out. Try again and beat your score!";
 
   showScreen("result-screen");
 }
 
+/* PAUSE / RESUME */
+
 document.getElementById("pause-button").onclick = () => {
   if (gameEnded) return;
 
   if (gamePaused) {
     gamePaused = false;
-    audio.play();
-    lastFrame = 0;
-    animationFrame = requestAnimationFrame(gameLoop);
-    document.getElementById("pause-button").textContent = "Ⅱ PAUSE";
+
+    audio.play().then(() => {
+      lastFrame = 0;
+      animationFrame = requestAnimationFrame(gameLoop);
+    });
+
+    document.getElementById("pause-button").textContent =
+      "Ⅱ PAUSE";
+
   } else {
     gamePaused = true;
+
     audio.pause();
     cancelAnimationFrame(animationFrame);
-    document.getElementById("pause-button").textContent = "▶ RESUME";
+
+    document.getElementById("pause-button").textContent =
+      "▶ RESUME";
   }
 };
+
+/* QUIT / REPLAY */
 
 document.getElementById("quit-button").onclick = () => {
   gameEnded = true;
   gamePaused = false;
+
   audio.pause();
   cancelAnimationFrame(animationFrame);
   clearInterval(quizInterval);
+
   showScreen("select-screen");
 };
 
@@ -404,11 +529,20 @@ document.getElementById("songs-button").onclick = () => {
   showScreen("select-screen");
 };
 
+/* KEYBOARD CONTROLS */
+
 document.addEventListener("keydown", event => {
+  if (event.repeat) return;
+
   const keys = { d: 0, f: 1, j: 2, k: 3 };
   const lane = keys[event.key.toLowerCase()];
-  if (lane !== undefined) hitLane(lane);
+
+  if (lane !== undefined) {
+    hitLane(lane);
+  }
 });
+
+/* TOUCH CONTROLS */
 
 document.querySelectorAll(".lane-button").forEach(button => {
   button.addEventListener("pointerdown", () => {
