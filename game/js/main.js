@@ -613,7 +613,6 @@ document.getElementById("songs-button").onclick = () => {
 /* KEYBOARD CONTROLS */
 
 document.addEventListener("keydown", event => {
-  if (window.rhythmEditorActive) return;
   if (event.repeat) return;
 
   const keys = { d: 0, f: 1, j: 2, k: 3 };
