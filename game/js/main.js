@@ -114,23 +114,60 @@ function startGame() {
   speed = settings[difficulty].speed;
 
   const song = songs[selectedSong];
-  
+
+  // Ưu tiên beatmap tuỳ chỉnh được lưu trong trình duyệt.
   const beatmapKey = `rhythmBeatmap_v1_${selectedSong}_${difficulty}`;
 
-try {
-  const savedBeatmap = localStorage.getItem(beatmapKey);
-  beatmapEvents = savedBeatmap ? JSON.parse(savedBeatmap) : null;
+  try {
+    const savedBeatmap = localStorage.getItem(beatmapKey);
+    const customBeatmap = savedBeatmap ? JSON.parse(savedBeatmap) : null;
 
-  if (!Array.isArray(beatmapEvents) || beatmapEvents.length === 0) {
+    if (Array.isArray(customBeatmap) && customBeatmap.length > 0) {
+      beatmapEvents = customBeatmap
+        .map(event => Array.isArray(event)
+          ? { time: Number(event[0]), lane: Number(event[1]) }
+          : { time: Number(event.time), lane: Number(event.lane) })
+        .filter(event =>
+          Number.isFinite(event.time) &&
+          Number.isInteger(event.lane) &&
+          event.lane >= 0 &&
+          event.lane <= 3
+        )
+        .sort((a, b) => a.time - b.time);
+    } else {
+      beatmapEvents = null;
+    }
+  } catch (error) {
     beatmapEvents = null;
-  } else {
-    beatmapEvents.sort((a, b) => a.time - b.time);
   }
-} catch (error) {
-  beatmapEvents = null;
-}
 
-beatmapIndex = 0;
+  // Nếu chưa có beatmap tuỳ chỉnh, lấy beatmap phân tích sẵn.
+  if (!beatmapEvents || beatmapEvents.length === 0) {
+    const songBeatmap = window.rhythmBeatmaps?.[String(selectedSong + 1)];
+    const difficultyBeatmap = songBeatmap?.[difficulty];
+
+    if (Array.isArray(difficultyBeatmap) && difficultyBeatmap.length > 0) {
+      beatmapEvents = difficultyBeatmap
+        .map(event => ({
+          time: Number(event[0]),
+          lane: Number(event[1])
+        }))
+        .filter(event =>
+          Number.isFinite(event.time) &&
+          Number.isInteger(event.lane) &&
+          event.lane >= 0 &&
+          event.lane <= 3
+        )
+        .sort((a, b) => a.time - b.time);
+    }
+  }
+
+  if (!beatmapEvents || beatmapEvents.length === 0) {
+    beatmapEvents = null;
+    console.warn("Không tìm thấy beatmap. Game sẽ dùng chế độ nốt ngẫu nhiên.");
+  }
+
+  beatmapIndex = 0;
 
   document.getElementById("current-song").textContent = song.title;
   document.getElementById("current-difficulty").textContent =
@@ -168,6 +205,7 @@ function gameLoop(timestamp) {
   const delta = Math.min((timestamp - lastFrame) / 1000, 0.05);
   lastFrame = timestamp;
 
+  // PHÁT NỐT THEO BEATMAP
   if (beatmapEvents) {
     const travelTime = 405 / speed;
 
@@ -184,6 +222,7 @@ function gameLoop(timestamp) {
       beatmapIndex++;
     }
   } else {
+    // Chế độ dự phòng nếu không tìm thấy beatmap.
     spawnTimer += delta * 1000;
 
     while (spawnTimer >= noteInterval) {
@@ -192,6 +231,7 @@ function gameLoop(timestamp) {
     }
   }
 
+  // DI CHUYỂN NỐT
   [...notes].forEach(note => {
     note.y += speed * delta;
     note.element.style.top = note.y + "px";
