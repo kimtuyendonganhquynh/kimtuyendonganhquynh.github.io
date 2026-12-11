@@ -24,8 +24,7 @@
         <h1>WELCOME TO <span>RHYTHM ROOM</span></h1>
         <p class="intro">Feel the music. Follow the rhythm. Collect your memories.</p>
         <button id="start-button" class="primary-button">ENTER THE ROOM</button>
-        <button id="open-editor" class="text-button editor-home-button">♪ BEATMAP EDITOR</button>
-      </div>
+        </div>
 
       <div class="feature-row">
         <div class="feature">
@@ -67,80 +66,7 @@
       <button class="text-button" id="back-home">← BACK</button>
     </section>
 
-    <!-- BEATMAP EDITOR -->
-    <section id="editor-screen" class="screen">
-      <div class="section-heading">
-        <p class="eyebrow">CREATE YOUR OWN RHYTHM</p>
-        <h2>BEATMAP <span>EDITOR</span></h2>
-        <p class="intro">Listen to the music and tap D / F / J / K to place notes.</p>
-      </div>
-
-      <div class="editor-panel">
-        <label for="editor-song">SELECT SONG</label>
-        <select id="editor-song"></select>
-
-        <label for="editor-difficulty">SELECT DIFFICULTY</label>
-        <select id="editor-difficulty">
-          <option value="easy">EASY</option>
-          <option value="normal">NORMAL</option>
-          <option value="hard">HARD</option>
-        </select>
-
-        <div class="editor-player">
-          <div class="editor-time-row">
-            <span id="editor-current-time">00:00.00</span>
-            <span id="editor-duration">00:00.00</span>
-          </div>
-          <input id="editor-seek" type="range" min="0" max="100" value="0" step="0.1">
-
-          <div class="editor-actions">
-            <button id="editor-play" class="primary-button">▶ PLAY</button>
-            <button id="editor-pause" class="text-button">Ⅱ PAUSE</button>
-            <button id="editor-stop" class="text-button">■ STOP</button>
-          </div>
-        </div>
-
-        <div class="editor-instructions">
-          <strong>HOW TO RECORD</strong>
-          <p>Play the song and press the matching lane key when you hear a beat.</p>
-          <p>Keyboard: D · F · J · K</p>
-          <p>Mobile: use the four lane buttons below.</p>
-        </div>
-
-        <div class="editor-lanes">
-          <button class="editor-lane" data-editor-lane="0">D</button>
-          <button class="editor-lane" data-editor-lane="1">F</button>
-          <button class="editor-lane" data-editor-lane="2">J</button>
-          <button class="editor-lane" data-editor-lane="3">K</button>
-        </div>
-
-        <div class="editor-summary">
-          <span>RECORDED NOTES</span>
-          <strong id="editor-note-count">0</strong>
-        </div>
-
-        <div class="editor-edit-actions">
-          <button id="editor-undo" class="text-button">↶ UNDO</button>
-          <button id="editor-clear" class="text-button">CLEAR ALL</button>
-          <button id="editor-save-draft" class="text-button">SAVE DRAFT</button>
-        </div>
-
-        <div class="editor-note-heading">
-          <h3>NOTE TIMELINE</h3>
-          <p>Change the lane or timing of any note below.</p>
-        </div>
-        <div id="editor-note-list" class="editor-note-list"></div>
-
-        <div class="editor-final-actions">
-          <button id="editor-confirm" class="primary-button">CONFIRM OFFICIAL BEATMAP</button>
-          <button id="editor-back" class="text-button">← BACK TO HOME</button>
-        </div>
-
-        <p id="editor-status" class="editor-status">Your changes will be saved as a draft automatically.</p>
-      </div>
-    </section>
-
-    <section id="game-screen" class="screen">
+      <section id="game-screen" class="screen">
       <div class="game-info">
         <div>
           <p class="eyebrow">NOW PLAYING</p>
