@@ -521,6 +521,8 @@ function openRescue() {
 /* RESULTS */
 
 function finishGame() {
+  if (gameEnded) return;
+
   gameEnded = true;
 
   clearInterval(quizInterval);
@@ -528,16 +530,35 @@ function finishGame() {
 
   audio.pause();
 
+  // REWARD: SONG PACK + SECRET CARD
+  let rewardMessage = "";
+
+  if (window.RhythmCards && selectedSong !== null) {
+    const reward = window.RhythmCards.completeSong(selectedSong);
+
+    if (reward) {
+      rewardMessage = ` You earned 1 ${songs[selectedSong].title} Song Pack!`;
+
+      if (reward.secretCard) {
+        rewardMessage += ` ✦ SECRET DROP! You found ${reward.secretCard.name}!`;
+      }
+    }
+  } else {
+    console.warn("RhythmCards not loaded. Check cards.js in index.html.");
+  }
+
   document.getElementById("result-title").textContent =
     "SONG CLEARED";
 
   document.getElementById("result-score").textContent =
     score.toLocaleString();
 
+  const baseMessage = rescueUsed
+    ? "You made it to the end! Your rescue chance was used."
+    : "Amazing! You completed the song.";
+
   document.getElementById("result-message").textContent =
-    rescueUsed
-      ? "You made it to the end! Your rescue chance was used."
-      : "Amazing! You completed the song.";
+    baseMessage + rewardMessage;
 
   showScreen("result-screen");
 }
