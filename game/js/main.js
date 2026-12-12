@@ -95,19 +95,21 @@ function isValidBeatmapEvent(event) {
   if (event.type === "hold") return true;
 
   if (event.type === "slide") {
-    return (
-      Number.isInteger(event.from) &&
-      Number.isInteger(event.to) &&
-      event.from >= 0 &&
-      event.from <= 3 &&
-      event.to >= 0 &&
-      event.to <= 3 &&
-      Array.isArray(event.path) &&
-      event.path.length >= 2 &&
-      event.path.every(lane =>
-        Number.isInteger(lane) && lane >= 0 && lane <= 3
-      )
-    );
+  return (
+    Number.isInteger(event.from) &&
+    Number.isInteger(event.to) &&
+    event.from >= 0 &&
+    event.from <= 3 &&
+    event.to >= 0 &&
+    event.to <= 3 &&
+    Array.isArray(event.path) &&
+    event.path.length >= 2 &&
+    event.path[0] === event.from &&
+    event.path[event.path.length - 1] === event.to &&
+    event.path.every(lane =>
+      Number.isInteger(lane) && lane >= 0 && lane <= 3
+    )
+  );
   }
 
   return false;
@@ -173,14 +175,19 @@ function startGame() {
   cancelAnimationFrame(animationFrame);
 
   energy = 100;
-  score = 0;
-  combo = 0;
-  rescueUsed = false;
-  gamePaused = false;
-  gameEnded = false;
-  notes = [];
-  spawnTimer = 0;
-  lastFrame = 0;
+score = 0;
+combo = 0;
+rescueUsed = false;
+gamePaused = false;
+gameEnded = false;
+
+notes = [];
+activeLongNote = null;
+pressedLanes.clear();
+
+spawnTimer = 0;
+lastFrame = 0;
+beatmapIndex = 0;
 
   const settings = {
     easy: { interval: 850, speed: 270 },
@@ -232,26 +239,7 @@ function startGame() {
         .sort((a, b) => a.time - b.time);
     }
   }
-  if (!beatmapEvents || beatmapEvents.length === 0) {
-    const songBeatmap = window.rhythmBeatmaps?.[String(selectedSong + 1)];
-    const difficultyBeatmap = songBeatmap?.[difficulty];
-
-    if (Array.isArray(difficultyBeatmap) && difficultyBeatmap.length > 0) {
-      beatmapEvents = difficultyBeatmap
-        .map(event => ({
-          time: Number(event[0]),
-          lane: Number(event[1])
-        }))
-        .filter(event =>
-          Number.isFinite(event.time) &&
-          Number.isInteger(event.lane) &&
-          event.lane >= 0 &&
-          event.lane <= 3
-        )
-        .sort((a, b) => a.time - b.time);
-    }
-  }
-
+ 
   if (!beatmapEvents || beatmapEvents.length === 0) {
     beatmapEvents = null;
     console.warn("Không tìm thấy beatmap. Game sẽ dùng chế độ nốt ngẫu nhiên.");
@@ -522,17 +510,21 @@ function moveSlideLane(lane) {
   const note = activeLongNote;
 
   if (!note || note.type !== "slide") return;
-
   if (!Array.isArray(note.path) || note.path.length < 2) return;
+  if (note.slideCompleted) return;
 
-  if (lane === note.path[note.currentPathIndex + 1]) {
-    note.currentPathIndex++;
-    flashLane(lane);
+  const nextIndex = note.currentPathIndex + 1;
 
-    if (note.currentPathIndex === note.path.length - 1) {
-      note.slideCompleted = true;
-    }
+  if (lane !== note.path[nextIndex]) return;
+
+  note.currentPathIndex = nextIndex;
+  flashLane(lane);
+
+  if (nextIndex === note.path.length - 1) {
+    note.slideCompleted = true;
+    showJudgement("GREAT");
   }
+}
 }
 
 function releaseLongNote() {
@@ -540,19 +532,22 @@ function releaseLongNote() {
 
   const note = activeLongNote;
 
-  // HOLD chưa đủ thời gian hoặc SLIDE chưa đi hết đường
-if (
-  audio.currentTime < note.endTime - 0.1 ||
-  (
-    note.type === "slide" &&
-    !note.slideCompleted
-  )
-) {                                                                              
+  // Kiểm tra HOLD / SLIDE có hoàn thành không
+  const failed =
+    audio.currentTime < note.endTime - 0.1 ||
+    (
+      note.type === "slide" &&
+      !note.slideCompleted
+    );
 
-    note.judged = true;
-    note.element.remove();
-    notes = notes.filter(item => item !== note);
+  // Kết thúc trạng thái giữ nốt
+  activeLongNote = null;
 
+  note.judged = true;
+  note.element.remove();
+  notes = notes.filter(item => item !== note);
+
+  if (failed) {
     changeEnergy(-15);
     combo = 0;
     updateCombo();
@@ -560,13 +555,7 @@ if (
     return;
   }
 
-  // Giữ đủ thời gian
-  activeLongNote = null;
-
-  note.judged = true;
-  note.element.remove();
-  notes = notes.filter(item => item !== note);
-
+  // Hoàn thành nốt
   score += 100;
   combo++;
 
@@ -576,7 +565,6 @@ if (
   updateCombo(true);
   showJudgement("PERFECT");
 }
-
 function hitLane(lane) {
   if (gameEnded || gamePaused) return;
 
@@ -658,6 +646,11 @@ const candidates = notes.filter(
 
 function missNote(note) {
   if (note.judged) return;
+
+  // Nếu đây là nốt đang được giữ
+  if (activeLongNote === note) {
+    activeLongNote = null;
+  }
 
   note.judged = true;
   note.element.remove();
