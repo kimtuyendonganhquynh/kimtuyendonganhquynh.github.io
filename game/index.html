@@ -63,6 +63,7 @@
       </div>
 
       <button id="play-button" class="primary-button" disabled>PLAY SONG</button>
+      <button id="open-editor" class="text-button">♫ BEATMAP EDITOR</button>
       <button class="text-button" id="back-home">← BACK</button>
     </section>
 
@@ -119,6 +120,116 @@
       </div>
     </section>
 
+    <section id="editor-screen" class="screen">
+  <div class="section-heading">
+    <p class="eyebrow">CREATE YOUR RHYTHM</p>
+    <h2>BEATMAP <span>EDITOR</span></h2>
+    <p class="intro">Create, edit and customize your own notes.</p>
+  </div>
+
+  <div class="editor-panel">
+
+    <div class="editor-select-row">
+      <div>
+        <label for="editor-song">SELECT SONG</label>
+        <select id="editor-song"></select>
+      </div>
+
+      <div>
+        <label for="editor-difficulty">DIFFICULTY</label>
+        <select id="editor-difficulty">
+          <option value="easy">EASY</option>
+          <option value="normal">NORMAL</option>
+          <option value="hard">HARD</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="editor-player">
+      <div class="editor-time">
+        <strong id="editor-current-time">00:00.00</strong>
+        <span>/</span>
+        <span id="editor-duration">00:00.00</span>
+      </div>
+
+      <input
+        type="range"
+        id="editor-seek"
+        min="0"
+        max="100"
+        value="0"
+        step="0.01"
+      >
+
+      <div class="editor-player-buttons">
+        <button id="editor-play">▶ PLAY</button>
+        <button id="editor-pause">Ⅱ PAUSE</button>
+        <button id="editor-stop">■ STOP</button>
+      </div>
+    </div>
+
+    <div class="editor-note-tools">
+      <p class="eyebrow">NOTE TYPE</p>
+
+      <div class="editor-type-buttons">
+        <button type="button" class="editor-type active" data-note-type="tap">
+          TAP
+        </button>
+        <button type="button" class="editor-type" data-note-type="hold">
+          HOLD
+        </button>
+        <button type="button" class="editor-type" data-note-type="slide">
+          SLIDE
+        </button>
+      </div>
+
+      <p class="editor-hint">
+        TAP: Press once · HOLD: Press and hold ·
+        SLIDE: Hold and swipe across lanes
+      </p>
+    </div>
+
+    <div class="editor-lanes">
+      <p class="eyebrow">RECORD NOTES</p>
+
+      <div class="editor-lane-grid">
+        <button type="button" class="editor-lane" data-editor-lane="0">D</button>
+        <button type="button" class="editor-lane" data-editor-lane="1">F</button>
+        <button type="button" class="editor-lane" data-editor-lane="2">J</button>
+        <button type="button" class="editor-lane" data-editor-lane="3">K</button>
+      </div>
+    </div>
+
+    <div class="editor-note-heading">
+      <div>
+        <p class="eyebrow">BEATMAP DATA</p>
+        <h3>NOTE LIST</h3>
+      </div>
+      <strong><span id="editor-note-count">0</span> NOTES</strong>
+    </div>
+
+    <div id="editor-note-list" class="editor-note-list">
+      <p class="editor-empty">No notes recorded yet.</p>
+    </div>
+
+    <div class="editor-actions">
+      <button id="editor-undo">UNDO</button>
+      <button id="editor-clear">CLEAR ALL</button>
+      <button id="editor-save-draft">SAVE DRAFT</button>
+      <button id="editor-confirm" class="primary-button">
+        CONFIRM BEATMAP
+      </button>
+    </div>
+
+    <p id="editor-status" class="editor-status">
+      Ready to create your beatmap.
+    </p>
+
+  </div>
+
+  <button id="editor-back" class="text-button">← BACK TO GAME</button>
+</section>
+    
     <section id="rescue-screen" class="screen">
       <div class="rescue-card">
         <p class="eyebrow">ONE CHANCE RESCUE</p>
@@ -149,5 +260,6 @@
 <script src="js/beatmaps.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/main.js"></script>
+<script src="js/editor.js"></script>
 </body>
 </html>
