@@ -494,7 +494,12 @@ function startLongNote(note, distance) {
   if (activeLongNote || note.judged) return;
 
   note.started = true;
-  activeLongNote = note;
+activeLongNote = note;
+
+if (note.type === "slide") {
+  note.currentPathIndex = 0;
+  note.slideCompleted = false;
+}
 
   const popup = document.getElementById("judgement-popup");
 
@@ -511,6 +516,23 @@ function startLongNote(note, distance) {
 
   document.getElementById("score").textContent = score;
   popup.className = "judgement-popup show";
+}
+
+function moveSlideLane(lane) {
+  const note = activeLongNote;
+
+  if (!note || note.type !== "slide") return;
+
+  if (!Array.isArray(note.path) || note.path.length < 2) return;
+
+  if (lane === note.path[note.currentPathIndex + 1]) {
+    note.currentPathIndex++;
+    flashLane(lane);
+
+    if (note.currentPathIndex === note.path.length - 1) {
+      note.slideCompleted = true;
+    }
+  }
 }
 
 function releaseLongNote() {
