@@ -327,8 +327,25 @@ function gameLoop(timestamp) {
   // DI CHUYỂN NỐT
   [...notes].forEach(note => {
     note.y += speed * delta;
-    note.element.style.top = note.y + "px";
 
+    if (note.type === "hold" || note.type === "slide") {
+      const duration = Math.max(0, (note.endTime - note.startTime) * speed);
+
+      note.element.style.top = (note.y - duration) + "px";
+      note.element.style.height = duration + "px";
+
+      // HOLD / SLIDE đang được giữ: không tính MISS giữa chừng
+      if (note.started && activeLongNote === note) {
+        if (audio.currentTime >= note.endTime) {
+          releaseLongNote();
+        }
+        return;
+      }
+    } else {
+      note.element.style.top = note.y + "px";
+    }
+
+    // Nốt chưa được đánh và đã đi qua vạch
     if (note.y > 470) {
       missNote(note);
     }
@@ -494,6 +511,43 @@ function startLongNote(note, distance) {
 
   document.getElementById("score").textContent = score;
   popup.className = "judgement-popup show";
+}
+
+function releaseLongNote() {
+  if (!activeLongNote) return;
+
+  const note = activeLongNote;
+
+  // Chưa giữ đủ thời gian
+  if (audio.currentTime < note.endTime - 0.1) {
+    activeLongNote = null;
+
+    note.judged = true;
+    note.element.remove();
+    notes = notes.filter(item => item !== note);
+
+    changeEnergy(-15);
+    combo = 0;
+    updateCombo();
+    showJudgement("MISS");
+    return;
+  }
+
+  // Giữ đủ thời gian
+  activeLongNote = null;
+
+  note.judged = true;
+  note.element.remove();
+  notes = notes.filter(item => item !== note);
+
+  score += 100;
+  combo++;
+
+  document.getElementById("score").textContent =
+    String(score).padStart(6, "0");
+
+  updateCombo(true);
+  showJudgement("PERFECT");
 }
 
 function hitLane(lane) {
