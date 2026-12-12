@@ -1337,6 +1337,7 @@ footer {
   transform: translate(-50%, -50%) scale(0.5);
   z-index: 50;
   pointer-events: none;
+  will-change: transform, opacity;
 
   font-size: clamp(24px, 6vw, 42px);
   font-weight: 900;
