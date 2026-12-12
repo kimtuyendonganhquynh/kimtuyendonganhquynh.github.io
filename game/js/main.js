@@ -816,21 +816,64 @@ document.getElementById("songs-button").onclick = () => {
 
 /* KEYBOARD CONTROLS */
 
+const keyboardKeys = {
+  d: 0,
+  f: 1,
+  j: 2,
+  k: 3
+};
+
 document.addEventListener("keydown", event => {
-  if (event.repeat) return;
+  const key = event.key.toLowerCase();
+  const lane = keyboardKeys[key];
 
-  const keys = { d: 0, f: 1, j: 2, k: 3 };
-  const lane = keys[event.key.toLowerCase()];
+  if (lane === undefined || event.repeat) return;
 
-  if (lane !== undefined) {
-    hitLane(lane);
+  pressedLanes.add(lane);
+  hitLane(lane);
+});
+
+document.addEventListener("keyup", event => {
+  const key = event.key.toLowerCase();
+  const lane = keyboardKeys[key];
+
+  if (lane === undefined) return;
+
+  pressedLanes.delete(lane);
+
+  if (activeLongNote && activeLongNote.lane === lane) {
+    releaseLongNote();
   }
 });
+
 
 /* TOUCH CONTROLS */
 
 document.querySelectorAll(".lane-button").forEach(button => {
-  button.addEventListener("pointerdown", () => {
-    hitLane(Number(button.dataset.lane));
+  const lane = Number(button.dataset.lane);
+
+  button.addEventListener("pointerdown", event => {
+    event.preventDefault();
+
+    pressedLanes.add(lane);
+    hitLane(lane);
+  });
+
+  button.addEventListener("pointerup", () => {
+    pressedLanes.delete(lane);
+
+    if (activeLongNote && activeLongNote.lane === lane) {
+      releaseLongNote();
+    }
+  });
+
+  button.addEventListener("pointerleave", event => {
+    if (event.buttons === 0) return;
+
+    pressedLanes.delete(lane);
+
+    if (activeLongNote && activeLongNote.lane === lane) {
+      releaseLongNote();
+    }
   });
 });
