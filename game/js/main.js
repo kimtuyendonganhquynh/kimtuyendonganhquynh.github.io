@@ -287,16 +287,29 @@ function flashLane(lane) {
 }
 
 function showJudgement(label) {
+  // Cập nhật judgement nhỏ hiện tại
   const element = document.getElementById("judgement");
 
   element.textContent = label;
   element.className = "";
-
   element.dataset.judgement = label.toLowerCase();
 
   void element.offsetWidth;
-
   element.classList.add("judgement-pop");
+
+  // Popup lớn giữa màn hình
+  const popup = document.getElementById("judgement-popup");
+
+  if (!popup) return;
+
+  popup.textContent = label;
+  popup.className = "judgement-popup";
+
+  popup.classList.add(label.toLowerCase());
+
+  void popup.offsetWidth;
+
+  popup.classList.add("show");
 }
 
 /* COMBO EFFECT */
@@ -381,10 +394,10 @@ function hitLane(lane) {
     showJudgement("GREAT");
 
   } else {
-    score += 60;
-    combo++;
-    showJudgement("GOOD");
-  }
+  score += 60;
+  combo++;
+  showJudgement("COOL");
+}
 
   document.getElementById("score").textContent =
     String(score).padStart(6, "0");
