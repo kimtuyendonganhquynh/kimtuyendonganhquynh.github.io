@@ -34,6 +34,79 @@ let lastFrame = 0;
 let quizInterval = null;
 let beatmapEvents = null;
 let beatmapIndex = 0;
+function normalizeBeatmapEvent(event) {
+  // Hỗ trợ beatmap TAP cũ dạng [time, lane]
+  if (Array.isArray(event)) {
+    event = {
+      type: "tap",
+      time: event[0],
+      lane: event[1]
+    };
+  }
+
+  const type = ["tap", "hold", "slide"].includes(event.type)
+    ? event.type
+    : "tap";
+
+  const lane = Number(event.lane ?? event.from);
+  const time = Number(event.time);
+
+  const result = { type, time, lane };
+
+  if (type === "hold") {
+    result.endTime = Number(event.endTime);
+  }
+
+  if (type === "slide") {
+    result.from = Number(event.from ?? lane);
+    result.to = Number(event.to ?? lane);
+    result.path = Array.isArray(event.path)
+      ? event.path.map(Number)
+      : [result.from, result.to];
+
+    result.endTime = Number(event.endTime);
+    result.lane = result.from;
+  }
+
+  return result;
+}
+
+function isValidBeatmapEvent(event) {
+  if (
+    !Number.isFinite(event.time) ||
+    event.time < 0 ||
+    !Number.isInteger(event.lane) ||
+    event.lane < 0 ||
+    event.lane > 3
+  ) return false;
+
+  if (event.type === "tap") return true;
+
+  if (
+    !Number.isFinite(event.endTime) ||
+    event.endTime <= event.time
+  ) return false;
+
+  if (event.type === "hold") return true;
+
+  if (event.type === "slide") {
+    return (
+      Number.isInteger(event.from) &&
+      Number.isInteger(event.to) &&
+      event.from >= 0 &&
+      event.from <= 3 &&
+      event.to >= 0 &&
+      event.to <= 3 &&
+      Array.isArray(event.path) &&
+      event.path.length >= 2 &&
+      event.path.every(lane =>
+        Number.isInteger(lane) && lane >= 0 && lane <= 3
+      )
+    );
+  }
+
+  return false;
+}
 
 function showScreen(id) {
   screens.forEach(screen => screen.classList.remove("active"));
@@ -115,33 +188,45 @@ function startGame() {
 
   const song = songs[selectedSong];
 
-  // Ưu tiên beatmap tuỳ chỉnh được lưu trong trình duyệt.
+    // Ưu tiên beatmap tùy chỉnh được lưu trong trình duyệt.
   const beatmapKey = `rhythmBeatmap_v1_${selectedSong}_${difficulty}`;
 
   try {
     const savedBeatmap = localStorage.getItem(beatmapKey);
-    const customBeatmap = savedBeatmap ? JSON.parse(savedBeatmap) : null;
+    const customBeatmap = savedBeatmap
+      ? JSON.parse(savedBeatmap)
+      : null;
 
     if (Array.isArray(customBeatmap) && customBeatmap.length > 0) {
       beatmapEvents = customBeatmap
-        .map(event => Array.isArray(event)
-          ? { time: Number(event[0]), lane: Number(event[1]) }
-          : { time: Number(event.time), lane: Number(event.lane) })
-        .filter(event =>
-          Number.isFinite(event.time) &&
-          Number.isInteger(event.lane) &&
-          event.lane >= 0 &&
-          event.lane <= 3
-        )
+        .map(normalizeBeatmapEvent)
+        .filter(isValidBeatmapEvent)
         .sort((a, b) => a.time - b.time);
     } else {
       beatmapEvents = null;
     }
   } catch (error) {
     beatmapEvents = null;
+    console.warn("Cannot read custom beatmap:", error);
   }
 
-  // Nếu chưa có beatmap tuỳ chỉnh, lấy beatmap phân tích sẵn.
+  // Nếu chưa có beatmap tùy chỉnh, lấy beatmap có sẵn.
+  if (!beatmapEvents || beatmapEvents.length === 0) {
+    const songBeatmap =
+      window.rhythmBeatmaps?.[String(selectedSong + 1)];
+
+    const difficultyBeatmap = songBeatmap?.[difficulty];
+
+    if (
+      Array.isArray(difficultyBeatmap) &&
+      difficultyBeatmap.length > 0
+    ) {
+      beatmapEvents = difficultyBeatmap
+        .map(normalizeBeatmapEvent)
+        .filter(isValidBeatmapEvent)
+        .sort((a, b) => a.time - b.time);
+    }
+  }
   if (!beatmapEvents || beatmapEvents.length === 0) {
     const songBeatmap = window.rhythmBeatmaps?.[String(selectedSong + 1)];
     const difficultyBeatmap = songBeatmap?.[difficulty];
@@ -216,7 +301,7 @@ function gameLoop(timestamp) {
       const event = beatmapEvents[beatmapIndex];
 
       if (event.time >= audio.currentTime - 0.15) {
-        spawnNote(event.lane);
+        spawnNote(event);
       }
 
       beatmapIndex++;
@@ -227,7 +312,10 @@ function gameLoop(timestamp) {
 
     while (spawnTimer >= noteInterval) {
       spawnTimer -= noteInterval;
-      spawnNote();
+     spawnNote({
+  type: "tap",
+  lane: Math.floor(Math.random() * 4)
+});
     }
   }
 
@@ -249,26 +337,61 @@ function gameLoop(timestamp) {
   animationFrame = requestAnimationFrame(gameLoop);
 }
 
-function spawnNote(laneOverride = null) {
+function spawnNote(event = null) {
   if (gameEnded || gamePaused) return;
 
-  const lane = laneOverride === null
-    ? Math.floor(Math.random() * 4)
-    : laneOverride;
+  if (!event) {
+    event = {
+      type: "tap",
+      lane: Math.floor(Math.random() * 4)
+    };
+  }
+
+  const type = event.type || "tap";
+  const lane = Number(event.lane);
 
   const element = document.createElement("div");
 
-  element.className = "note";
-  element.style.left = (lane * 25 + 12.5) + "%";
+  element.className = `note ${type}-note`;
+
   element.style.top = "-15px";
+
+  if (type === "tap") {
+    element.style.left = (lane * 25 + 12.5) + "%";
+  }
+
+  if (type === "hold") {
+    element.style.left = (lane * 25 + 12.5) + "%";
+    element.style.height =
+      Math.max(30, (event.endTime - event.time) * speed) + "px";
+  }
+
+  if (type === "slide") {
+    const minLane = Math.min(event.from, event.to);
+    const maxLane = Math.max(event.from, event.to);
+
+    element.style.left = (minLane * 25 + 12.5) + "%";
+    element.style.width =
+      ((maxLane - minLane) * 25 + 10) + "%";
+
+    element.style.height =
+      Math.max(30, (event.endTime - event.time) * speed) + "px";
+  }
 
   document.getElementById("playfield").appendChild(element);
 
   notes.push({
+    type,
     lane,
+    from: event.from,
+    to: event.to,
+    path: event.path || [],
+    startTime: event.time,
+    endTime: event.endTime,
     y: -15,
     element,
-    judged: false
+    judged: false,
+    started: false
   });
 }
 
