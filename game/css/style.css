@@ -1396,3 +1396,39 @@ footer {
     transform: translate(-50%, -65%) scale(1.1);
   }
 }
+/* =====================================
+   RHYTHM ROOM - HOLD & SLIDE NOTES
+===================================== */
+
+.note.hold-note,
+.note.slide-note {
+  position: absolute;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+.note.hold-note {
+  width: 38px;
+  min-height: 30px;
+  background: linear-gradient(
+    to bottom,
+    rgba(232, 201, 149, 0.2),
+    rgba(232, 201, 149, 0.95)
+  );
+  border: 2px solid #e8c995;
+  box-shadow: 0 0 12px rgba(232, 201, 149, 0.45);
+}
+
+.note.slide-note {
+  min-width: 38px;
+  background: linear-gradient(
+    to bottom,
+    rgba(130, 190, 255, 0.2),
+    rgba(130, 190, 255, 0.9)
+  );
+  border: 2px solid #8bd5ff;
+  border-radius: 14px;
+  box-shadow: 0 0 14px rgba(139, 213, 255, 0.5);
+}
