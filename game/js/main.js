@@ -34,6 +34,11 @@ let lastFrame = 0;
 let quizInterval = null;
 let beatmapEvents = null;
 let beatmapIndex = 0;
+
+// HOLD / SLIDE gameplay state
+let activeLongNote = null;
+let pressedLanes = new Set();
+
 function normalizeBeatmapEvent(event) {
   // Hỗ trợ beatmap TAP cũ dạng [time, lane]
   if (Array.isArray(event)) {
