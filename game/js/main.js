@@ -540,9 +540,14 @@ function releaseLongNote() {
 
   const note = activeLongNote;
 
-  // Chưa giữ đủ thời gian
-  if (audio.currentTime < note.endTime - 0.1) {
-    activeLongNote = null;
+  // HOLD chưa đủ thời gian hoặc SLIDE chưa đi hết đường
+if (
+  audio.currentTime < note.endTime - 0.1 ||
+  (
+    note.type === "slide" &&
+    !note.slideCompleted
+  )
+) {                                                                              
 
     note.judged = true;
     note.element.remove();
@@ -906,6 +911,16 @@ document.addEventListener("keydown", event => {
   if (lane === undefined || event.repeat) return;
 
   pressedLanes.add(lane);
+
+  // Đang thực hiện SLIDE
+  if (activeLongNote && activeLongNote.type === "slide") {
+    moveSlideLane(lane);
+    return;
+  }
+
+  // Đang giữ HOLD thì không nhận lane khác
+  if (activeLongNote) return;
+
   hitLane(lane);
 });
 
@@ -917,39 +932,120 @@ document.addEventListener("keyup", event => {
 
   pressedLanes.delete(lane);
 
-  if (activeLongNote && activeLongNote.lane === lane) {
+  if (!activeLongNote) return;
+
+  if (
+    activeLongNote.type === "hold" &&
+    activeLongNote.lane === lane
+  ) {
     releaseLongNote();
   }
 });
 
-
 /* TOUCH CONTROLS */
 
-document.querySelectorAll(".lane-button").forEach(button => {
-  const lane = Number(button.dataset.lane);
+let activePointerId = null;
 
+function getLaneFromPointer(event) {
+  const element = document.elementFromPoint(
+    event.clientX,
+    event.clientY
+  );
+
+  const button = element?.closest(".lane-button");
+
+  return button ? Number(button.dataset.lane) : null;
+}
+
+document.querySelectorAll(".lane-button").forEach(button => {
   button.addEventListener("pointerdown", event => {
     event.preventDefault();
+
+    if (activePointerId !== null) return;
+
+    activePointerId = event.pointerId;
+
+    const lane = Number(button.dataset.lane);
 
     pressedLanes.add(lane);
     hitLane(lane);
   });
+});
 
-  button.addEventListener("pointerup", () => {
-    pressedLanes.delete(lane);
+document.addEventListener("pointermove", event => {
+  if (activePointerId !== event.pointerId) return;
 
-    if (activeLongNote && activeLongNote.lane === lane) {
-      releaseLongNote();
-    }
-  });
+  const lane = getLaneFromPointer(event);
 
-  button.addEventListener("pointerleave", event => {
-    if (event.buttons === 0) return;
+  if (lane === null) return;
 
-    pressedLanes.delete(lane);
+  if (activeLongNote && activeLongNote.type === "slide") {
+    moveSlideLane(lane);
+  }
+});
 
-    if (activeLongNote && activeLongNote.lane === lane) {
-      releaseLongNote();
-    }
-  });
+document.addEventListener("pointerup", event => {
+  if (activePointerId !== event.pointerId) return;
+
+  activePointerId = null;
+  pressedLanes.clear();
+
+  if (!activeLongNote) return;
+
+  if (activeLongNote.type === "hold") {
+    releaseLongNote();
+    return;
+  }
+
+  if (
+    activeLongNote.type === "slide" &&
+    !activeLongNote.slideCompleted
+  ) {
+    releaseLongNote();
+  }
+});
+
+document.addEventListener("pointercancel", event => {
+  if (activePointerId !== event.pointerId) return;
+
+  activePointerId = null;
+  pressedLanes.clear();
+
+  if (activeLongNote) {
+    releaseLongNote();
+  }
+});
+
+document.addEventListener("pointermove", event => {
+  if (activePointerId !== event.pointerId) return;
+
+  const lane = getLaneFromPointer(event);
+
+  if (lane === null) return;
+
+  if (activeLongNote && activeLongNote.type === "slide") {
+    moveSlideLane(lane);
+  }
+});
+
+document.addEventListener("pointerup", event => {
+  if (activePointerId !== event.pointerId) return;
+
+  activePointerId = null;
+  pressedLanes.clear();
+
+  if (activeLongNote) {
+    releaseLongNote();
+  }
+});
+
+document.addEventListener("pointercancel", event => {
+  if (activePointerId !== event.pointerId) return;
+
+  activePointerId = null;
+  pressedLanes.clear();
+
+  if (activeLongNote) {
+    releaseLongNote();
+  }
 });
