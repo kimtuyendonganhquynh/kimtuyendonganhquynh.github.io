@@ -473,12 +473,40 @@ function updateCombo(checkMilestone = false) {
 
 /* HIT DETECTION */
 
+function startLongNote(note, distance) {
+  if (activeLongNote || note.judged) return;
+
+  note.started = true;
+  activeLongNote = note;
+
+  const popup = document.getElementById("judgement-popup");
+
+  if (distance <= 25) {
+    score += 100;
+    popup.textContent = "PERFECT";
+  } else if (distance <= 55) {
+    score += 80;
+    popup.textContent = "GREAT";
+  } else {
+    score += 60;
+    popup.textContent = "COOL";
+  }
+
+  document.getElementById("score").textContent = score;
+  popup.className = "judgement-popup show";
+}
+
 function hitLane(lane) {
   if (gameEnded || gamePaused) return;
 
-  const candidates = notes.filter(note =>
-    note.lane === lane && !note.judged
-  );
+  // Nếu đang giữ HOLD / SLIDE
+if (activeLongNote) {
+  return;
+}
+
+const candidates = notes.filter(
+  note => note.lane === lane && !note.judged
+);
 
   if (!candidates.length) {
     changeEnergy(-10);
@@ -490,6 +518,20 @@ function hitLane(lane) {
 
   const target = candidates.reduce((closest, note) =>
     Math.abs(note.y - 390) < Math.abs(closest.y - 390)
+    // HOLD / SLIDE: bắt đầu nốt dài
+  if (target.type === "hold" || target.type === "slide") {
+    if (distance > 85) {
+      changeEnergy(-10);
+      combo = 0;
+      updateCombo();
+      showJudgement("WRONG");
+      return;
+    }
+
+    startLongNote(target, distance);
+    flashLane(lane);
+    return;
+  }
       ? note
       : closest
   );
