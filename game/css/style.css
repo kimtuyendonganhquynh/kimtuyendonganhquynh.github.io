@@ -1282,3 +1282,116 @@ footer {
   -webkit-touch-callout: none;
   touch-action: manipulation;
 }
+
+/* =========================================
+   RHYTHM LANE PRESS EFFECT
+========================================= */
+
+.lane-button {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.08s ease,
+    background 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color 0.12s ease;
+}
+
+/* Khi nhấn bằng điện thoại */
+.lane-button:active {
+  transform: scale(0.92);
+  background: rgba(232, 201, 149, 0.28);
+  border-color: #e8c995;
+  box-shadow:
+    0 0 12px rgba(232, 201, 149, 0.65),
+    0 0 28px rgba(232, 201, 149, 0.25);
+}
+
+/* Vệt sáng khi nhấn */
+.lane-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle,
+    rgba(255, 239, 205, 0.55),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lane-button:active::after {
+  opacity: 1;
+}
+
+/* =========================================
+   CENTER JUDGEMENT POPUP
+========================================= */
+
+.judgement-popup {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%) scale(0.5);
+  z-index: 50;
+  pointer-events: none;
+
+  font-size: clamp(24px, 6vw, 42px);
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-align: center;
+  white-space: nowrap;
+
+  opacity: 0;
+  text-shadow: 0 0 18px currentColor;
+}
+
+.judgement-popup.show {
+  animation: judgementPop 0.65s ease-out forwards;
+}
+
+.judgement-popup.perfect {
+  color: #ffe4a3;
+}
+
+.judgement-popup.great {
+  color: #8bd5ff;
+}
+
+.judgement-popup.cool {
+  color: #ffc477;
+}
+
+.judgement-popup.miss {
+  color: #ff8197;
+}
+
+@keyframes judgementPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+    filter: blur(5px);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.25);
+    filter: blur(0);
+  }
+
+  38% {
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -65%) scale(1.1);
+  }
+}
