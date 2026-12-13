@@ -324,8 +324,17 @@ function gameLoop(timestamp) {
 
       // HOLD / SLIDE đang được giữ: không tính MISS giữa chừng
       if (note.started && activeLongNote === note) {
-        if (audio.currentTime >= note.endTime) {
-          releaseLongNote();
+       
+          if (audio.currentTime >= note.endTime) {
+  if (note.type === "hold") {
+    releaseLongNote();
+  } else if (
+    note.type === "slide" &&
+    note.slideCompleted
+  ) {
+    releaseLongNote();
+  }
+}
         }
         return;
       }
@@ -515,11 +524,15 @@ function moveSlideLane(lane) {
 
   const nextIndex = note.currentPathIndex + 1;
 
+  // Chỉ nhận đúng làn tiếp theo
+  if (nextIndex >= note.path.length) return;
   if (lane !== note.path[nextIndex]) return;
 
   note.currentPathIndex = nextIndex;
+
   flashLane(lane);
 
+  // Hoàn thành khi đến làn cuối
   if (nextIndex === note.path.length - 1) {
     note.slideCompleted = true;
     showJudgement("GREAT");
