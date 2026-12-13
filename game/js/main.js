@@ -585,8 +585,14 @@ const candidates = notes.filter(
   }
 
   const target = candidates.reduce((closest, note) =>
-    Math.abs(note.y - 390) < Math.abs(closest.y - 390)
-    // HOLD / SLIDE: bắt đầu nốt dài
+  Math.abs(note.y - 390) < Math.abs(closest.y - 390)
+    ? note
+    : closest
+);
+
+const distance = Math.abs(target.y - 390);
+
+// HOLD / SLIDE: bắt đầu nốt dài
   if (target.type === "hold" || target.type === "slide") {
     if (distance > 85) {
       changeEnergy(-10);
