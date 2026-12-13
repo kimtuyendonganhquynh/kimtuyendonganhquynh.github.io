@@ -525,7 +525,6 @@ function moveSlideLane(lane) {
     showJudgement("GREAT");
   }
 }
-}
 
 function releaseLongNote() {
   if (!activeLongNote) return;
