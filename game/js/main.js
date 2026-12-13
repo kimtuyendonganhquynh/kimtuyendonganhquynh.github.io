@@ -568,13 +568,11 @@ function hitLane(lane) {
   if (gameEnded || gamePaused) return;
 
   // Nếu đang giữ HOLD / SLIDE
-if (activeLongNote) {
-  return;
-}
+  if (activeLongNote) return;
 
-const candidates = notes.filter(
-  note => note.lane === lane && !note.judged
-);
+  const candidates = notes.filter(
+    note => note.lane === lane && !note.judged
+  );
 
   if (!candidates.length) {
     changeEnergy(-10);
@@ -585,14 +583,14 @@ const candidates = notes.filter(
   }
 
   const target = candidates.reduce((closest, note) =>
-  Math.abs(note.y - 390) < Math.abs(closest.y - 390)
-    ? note
-    : closest
-);
+    Math.abs(note.y - 390) < Math.abs(closest.y - 390)
+      ? note
+      : closest
+  );
 
-const distance = Math.abs(target.y - 390);
+  const distance = Math.abs(target.y - 390);
 
-// HOLD / SLIDE: bắt đầu nốt dài
+  // HOLD / SLIDE
   if (target.type === "hold" || target.type === "slide") {
     if (distance > 85) {
       changeEnergy(-10);
@@ -606,12 +604,8 @@ const distance = Math.abs(target.y - 390);
     flashLane(lane);
     return;
   }
-      ? note
-      : closest
-  );
 
-  const distance = Math.abs(target.y - 390);
-
+  // TAP
   if (distance > 85) {
     changeEnergy(-10);
     combo = 0;
@@ -631,17 +625,15 @@ const distance = Math.abs(target.y - 390);
     score += 100;
     combo++;
     showJudgement("PERFECT");
-
   } else if (distance <= 55) {
     score += 80;
     combo++;
     showJudgement("GREAT");
-
   } else {
-  score += 60;
-  combo++;
-  showJudgement("COOL");
-}
+    score += 60;
+    combo++;
+    showJudgement("COOL");
+  }
 
   document.getElementById("score").textContent =
     String(score).padStart(6, "0");
@@ -1011,18 +1003,6 @@ document.addEventListener("pointercancel", event => {
 
   if (activeLongNote) {
     releaseLongNote();
-  }
-});
-
-document.addEventListener("pointermove", event => {
-  if (activePointerId !== event.pointerId) return;
-
-  const lane = getLaneFromPointer(event);
-
-  if (lane === null) return;
-
-  if (activeLongNote && activeLongNote.type === "slide") {
-    moveSlideLane(lane);
   }
 });
 
