@@ -1,1 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171014">
 
+  <title>Two Stars, One Sky | A Little World of Us</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="stars.css">
+</head>
+
+<body>
+
+  <div class="sky-background"></div>
+  <div class="stars-layer" id="stars-layer"></div>
+
+  <header class="top-header">
+    <a href="../index.html" class="back-link">
+      ← BACK TO OUR WORLD
+    </a>
+
+    <div class="header-label">
+      A LITTLE WORLD OF US
+    </div>
+  </header>
+
+  <main>
+
+    <section class="intro">
+      <p class="eyebrow">A CONSTELLATION OF MEMORIES</p>
+
+      <h1>
+        TWO STARS,<br>
+        <span>ONE SKY</span>
+      </h1>
+
+      <p class="intro-description">
+        Two different lights, one beautiful sky.
+        <br>
+        Every star holds a little memory.
+      </p>
+    </section>
+
+    <section class="sky-section">
+
+      <div class="sky-heading">
+        <span>EXPLORE THE UNIVERSE</span>
+        <span class="star-count" id="star-count">06 MEMORIES</span>
+      </div>
+
+      <div class="constellation-map" id="constellation-map">
+
+        <svg
+          class="constellation-lines"
+          id="constellation-lines"
+          viewBox="0 0 1000 600"
+          preserveAspectRatio="none">
+        </svg>
+
+        <div class="constellation-stars" id="constellation-stars">
+        </div>
+
+        <div class="sky-center-text">
+          <span>OUR LITTLE UNIVERSE</span>
+          <div>✦</div>
+        </div>
+
+      </div>
+
+      <p class="map-hint">
+        ✦ Select a star to discover its memory
+      </p>
+
+    </section>
+
+    <section class="filter-section">
+
+      <p class="filter-title">CHOOSE YOUR CONSTELLATION</p>
+
+      <div class="filter-buttons">
+
+        <button class="filter-btn active" data-filter="all">
+          ALL STARS
+        </button>
+
+        <button class="filter-btn" data-filter="kimtuyen">
+          KIM TUYẾN
+        </button>
+
+        <button class="filter-btn" data-filter="daq">
+          ĐỒNG ÁNH QUỲNH
+        </button>
+
+        <button class="filter-btn" data-filter="together">
+          TOGETHER
+        </button>
+
+      </div>
+
+    </section>
+
+    <section class="memory-section" id="memory-section">
+
+      <div class="memory-card" id="memory-card">
+
+        <div class="memory-placeholder">
+          <span class="placeholder-star">✦</span>
+
+          <h2>Find Your First Star</h2>
+
+          <p>
+            Choose a shining star above<br>
+            and let its story unfold.
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <footer class="sky-footer">
+      <div class="footer-star">✦</div>
+
+      <p>TWO STARS. ONE SKY. COUNTLESS MEMORIES.</p>
+
+      <span>MADE WITH LOVE BY FANS</span>
+    </footer>
+
+  </main>
+
+  <script src="memories.js"></script>
+  <script src="stars.js"></script>
+
+</body>
+</html>
