@@ -1432,3 +1432,16 @@ footer {
   border-radius: 14px;
   box-shadow: 0 0 14px rgba(139, 213, 255, 0.5);
 }
+/* MŨI TÊN SLIDE */
+.note.slide-note::after {
+  content: "➜";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: bold;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
