@@ -305,55 +305,57 @@ function gameLoop(timestamp) {
 
     while (spawnTimer >= noteInterval) {
       spawnTimer -= noteInterval;
-     spawnNote({
+    spawnNote({
   type: "tap",
   lane: Math.floor(Math.random() * 4)
 });
     }
   }
 
-  // DI CHUYỂN NỐT
-  [...notes].forEach(note => {
-    note.y += speed * delta;
+ // DI CHUYỂN NỐT
+[...notes].forEach(note => {
+  note.y += speed * delta;
 
-    if (note.type === "hold" || note.type === "slide") {
-      const duration = Math.max(0, (note.endTime - note.startTime) * speed);
+  if (note.type === "hold" || note.type === "slide") {
+    const duration = Math.max(
+      0,
+      (note.endTime - note.startTime) * speed
+    );
 
-      note.element.style.top = (note.y - duration) + "px";
-      note.element.style.height = duration + "px";
+    note.element.style.top = (note.y - duration) + "px";
+    note.element.style.height = duration + "px";
 
-      // HOLD / SLIDE đang được giữ: không tính MISS giữa chừng
-      if (note.started && activeLongNote === note) {
-       
-          if (audio.currentTime >= note.endTime) {
-  if (note.type === "hold") {
-    releaseLongNote();
-  } else if (
-    note.type === "slide" &&
-    note.slideCompleted
-  ) {
-    releaseLongNote();
-  }
-}
+    // HOLD / SLIDE đang được giữ
+    if (note.started && activeLongNote === note) {
+      if (audio.currentTime >= note.endTime) {
+        if (note.type === "hold") {
+          releaseLongNote();
+        } else if (
+          note.type === "slide" &&
+          note.slideCompleted
+        ) {
+          releaseLongNote();
         }
-        return;
       }
-    } else {
-      note.element.style.top = note.y + "px";
-    }
 
-    // Nốt chưa được đánh và đã đi qua vạch
-    if (note.y > 470) {
-      missNote(note);
+      return;
     }
-  });
-
-  if (audio.ended) {
-    finishGame();
-    return;
+  } else {
+    note.element.style.top = note.y + "px";
   }
 
-  animationFrame = requestAnimationFrame(gameLoop);
+  // Nốt chưa được đánh và đã đi qua vạch
+  if (note.y > 470) {
+    missNote(note);
+  }
+});
+
+if (audio.ended) {
+  finishGame();
+  return;
+}
+
+animationFrame = requestAnimationFrame(gameLoop);
 }
 
 function spawnNote(event = null) {
