@@ -314,8 +314,14 @@ function gameLoop(timestamp) {
 
  // DI CHUYỂN NỐT
 [...notes].forEach(note => {
-  note.y += speed * delta;
+  if (Number.isFinite(note.startTime)) {
+  const travelTime = 405 / speed;
+  const spawnTime = note.startTime - travelTime;
 
+  note.y = -15 + (audio.currentTime - spawnTime) * speed;
+} else {
+  note.y += speed * delta;
+}
   if (note.type === "hold" || note.type === "slide") {
     const duration = Math.max(
       0,
